@@ -1,0 +1,17 @@
+13.05.2026 13:34:45: Служба формирования отчета по нагрузке анализаторов запущена
+13.05.2026 13:34:45: Первый запуск запланирован на 2026-05-13 13:36:00
+13.05.2026 13:36:00: Ежедневный запуск отчёта в 13.05.2026 13:36:00
+13.05.2026 13:36:00: Начало формирования отчета по нагрузке анализаторов. Дата формирования: 13.05.2026 13:36:00
+13.05.2026 13:36:00: C: 12.05.2026 0:00:00 По: 12.05.2026 23:59:59
+13.05.2026 13:36:00: Выгрузка данных из КДЛ (KDLReportView)
+13.05.2026 13:36:00: SELECT kv.RID, kv.test_code, kv.analyzer, kv.ValidationDate FROM KDLPROD..KDLReportView kv WHERE kv.ValidationDate >= @validationDateFrom AND kv.ValidationDate <= @validationDateTo AND kv.analyzer NOT IN ('SYSTEM')
+13.05.2026 13:36:06: Данные получены.
+13.05.2026 13:36:06: Выгрузка данных из БАК (Qlick_tests)
+13.05.2026 13:36:07: SELECT qt.RID, qt.test_code, qt.analyzer, qt.validation_date FROM Qlick_tests qt WHERE qt.validation_date >= @validationDateFrom AND qt.validation_date <= @validationDateTo AND qt.discipline IN ('СЕРОЛОГИЯ')
+13.05.2026 13:36:07: Данные получены.
+13.05.2026 13:36:07: Фомрирование Excel отчета...
+13.05.2026 13:36:08: Отчет успешно сформирован.
+13.05.2026 13:36:08: Отправка отчета на почту.
+13.05.2026 13:36:08: Отправка файла C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\bin\Debug\net10.0\\Отчет по нагрузке анализаторов 12.05.2026.xlsx на почту anton.petuhov@dgoi.ru
+13.05.2026 13:36:09: Отчёт успешно сгенерирован
+13.05.2026 13:36:09: Следующий запуск отчёта в 14.05.2026 13:36:09
