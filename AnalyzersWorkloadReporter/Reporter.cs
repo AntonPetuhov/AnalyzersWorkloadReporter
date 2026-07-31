@@ -23,6 +23,10 @@ namespace AnalyzersWorkloadReporter
 
         Logger reportlogger = new Logger(AppDomain.CurrentDomain.BaseDirectory); // логгер 
 
+        string[] emailsTo = { "anton.petuhov@dgoi.ru", "anna.mininkova@dgoi.ru" }; // кому отправляем отчет
+        private const string send_mail_subj = "Отчет по нагрузке анализаторов";
+        private const string send_mail_text = "Отчет по нагрузке лабораторных анализаторов";
+
         // Определение типов анализаторов и их цветов
         private readonly Dictionary<string, (string Type, Color Color)> analyzerRules = new()
         {
@@ -30,6 +34,8 @@ namespace AnalyzersWorkloadReporter
             { "ACLTP300",   ("Коагулология",Color.LightGreen) },
             { "ACLTP30",    ("Коагулология",Color.LightGreen) },
             { "ACL750",     ("Коагулология",Color.LightGreen) },
+            { "TEG",        ("Коагулология",Color.LightGreen) },
+            { "SYS2000",        ("Коагулология",Color.LightGreen) },
             { "ABL800_1",   ("КЩС, электролиты",Color.LightSeaGreen) },
             { "ABL800_2",   ("КЩС, электролиты",Color.LightSeaGreen) },
             { "ABL800_3",   ("КЩС, электролиты",Color.LightSeaGreen) },
@@ -49,6 +55,7 @@ namespace AnalyzersWorkloadReporter
             { "ARCHT",      ("Иммунология",Color.Orange) },
             { "ARCH2",      ("Иммунология",Color.Orange) },
             { "ORTHO",      ("Группы крови",Color.LightCoral) },
+            { "ORTHOVSN",   ("Группы крови",Color.LightCoral) },
             { "GALILEON",   ("Группы крови",Color.LightCoral) },
             { "MIN6200",    ("Гематология",Color.LightSalmon) },
             { "SYS1000",    ("Гематология",Color.LightSalmon) },
@@ -114,7 +121,7 @@ namespace AnalyzersWorkloadReporter
                     return "Architect(2) (БАК лаб)";
                 case "ORTHO":
                     return "Ortho Autovue";
-                case "ORTHOVS":
+                case "ORTHOVSN":
                     return "Ortho Vision";
                 case "GALILEON":
                     return "NEO Immucor";
@@ -136,6 +143,8 @@ namespace AnalyzersWorkloadReporter
                     return "Cobas u701";
                 case "COB411":
                     return "Cobas u411";
+                case "TEG":
+                    return "TEG 5000";
                 default:
                     return analyzer_code;
             }
@@ -323,7 +332,8 @@ namespace AnalyzersWorkloadReporter
                 try
                 {
                     // отправка отчета на email
-                    var emailService = new MailSender(reportlogger);
+                    //var emailService = new MailSender(reportlogger);
+                    var emailService = new MailSender(reportlogger, emailsTo, send_mail_subj, send_mail_text);
                     emailService.SendEmailAsync(filePath);
                 }
                 catch(Exception ex)

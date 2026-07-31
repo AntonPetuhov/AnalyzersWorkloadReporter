@@ -92,3 +92,4 @@ C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadR
 C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\obj\Release\net10.0\AnalyzersWorkloadReporter.pdb
 C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\obj\Release\net10.0\AnalyzersWorkloadReporter.genruntimeconfig.cache
 C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\obj\Release\net10.0\ref\AnalyzersWorkloadReporter.dll
+C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\obj\Release\net10.0\AnalyzersWorkloadReporter.sourcelink.json

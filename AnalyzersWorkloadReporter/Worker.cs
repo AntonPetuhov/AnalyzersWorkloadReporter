@@ -4,22 +4,35 @@ namespace AnalyzersWorkloadReporter
     {
         private Logger logger;
         private Timer _timer;
+        private Timer weeklyTimer;
 
-        Reporter reporter;
+        Reporter reporter; // отчетник по нагрузке
+
+        private readonly BoneMarrowReporter boneMarrowReporter; // отчетник по пунктатам
+        // День недели и время для запуска отчёта по пунктатам КМ
+        //private readonly DayOfWeek boneMarrowReportDay = DayOfWeek.Monday;
+        //private readonly TimeSpan boneMarrowReportTime = new TimeSpan(9, 0, 0);
+
+        private readonly DayOfWeek boneMarrowReportDay = DayOfWeek.Monday;
+        private readonly TimeSpan boneMarrowReportTime = new TimeSpan(09, 10, 0);
 
         public Worker(Logger logger)
         {
             this.logger = logger;
             reporter = new Reporter();
+            boneMarrowReporter = new BoneMarrowReporter(logger);
         }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
 
-            logger.Log("Служба формирования отчета по нагрузке анализаторов запущена");
+            logger.Log("Служба формирования отчетов запущена");
 
             // Настраиваем расписание
-            ScheduleDailyReport();
+            ScheduleDailyReport();  // ежедневный отчет (по нагрузке анализаторов)
+            ScheduleWeeklyReport(); // еженедельный отчет (по кол-ву пунктатов КМ)
+
+            await Task.CompletedTask;
         }
 
         // настраиваем расписание
@@ -27,6 +40,7 @@ namespace AnalyzersWorkloadReporter
         {
             var now = DateTime.Now;
             var scheduledTime = new DateTime(now.Year, now.Month, now.Day, 09, 00, 0);
+            //var scheduledTime = new DateTime(now.Year, now.Month, now.Day, 14, 50, 0);
 
             if (now > scheduledTime)
                 scheduledTime = scheduledTime.AddDays(1);
@@ -54,11 +68,53 @@ namespace AnalyzersWorkloadReporter
             , null, timeUntilFirstRun, TimeSpan.FromDays(1));
         }
 
+        // еженедельный отчет
+        private void ScheduleWeeklyReport()
+        {
+            var now = DateTime.Now;
+
+            // Вычисляем дату и время следующего запуска
+            int daysUntilTarget = ((int)boneMarrowReportDay - (int)now.DayOfWeek + 7) % 7; // вычисляет количество дней до следующего наступления целевого дня недели.
+            if (daysUntilTarget == 0 && now.TimeOfDay >= boneMarrowReportTime)
+                daysUntilTarget = 7; // если сегодня уже позже времени, берём следующую неделю
+
+            var scheduledTime = now.Date.AddDays(daysUntilTarget).Add(boneMarrowReportTime); // Получаем точную дату и время следующего запуска
+            var timeUntilFirstRun = scheduledTime - now; // Вычисляем интервал от текущего момента до запланированного времени
+            logger.Log($"Еженедельный отчёт по пунктатам запланирован на {scheduledTime:yyyy-MM-dd HH:mm:ss}");
+
+            weeklyTimer = new Timer(_ =>
+            {
+                logger.Log($"Запуск еженедельного отчёта по пунктатам в {DateTime.Now}");
+
+                try
+                {
+                    // Определяем диапазон предыдущей недели: понедельник – воскресенье
+                    // Находим понедельник текущей недели
+                    int diff = (7 + (DateTime.Now.DayOfWeek - DayOfWeek.Monday)) % 7; // даёт количество дней, прошедших с последнего понедельника.
+                    DateTime mondayThisWeek = DateTime.Now.Date.AddDays(-diff);
+                    DateTime startDate = mondayThisWeek.AddDays(-7); // дата понедельника текущей недели - 7 дн - пред понедельник
+                    DateTime endDate = mondayThisWeek.AddDays(-1);   // воскресенье прошлой недели (конец периода, включительно).
+
+                    logger.Log($"Период отчёта: с {startDate:dd.MM.yyyy} по {endDate:dd.MM.yyyy}");
+                    boneMarrowReporter.GenerateReportAsync(startDate, endDate);
+                }
+                catch(Exception ex)
+                {
+                    logger.Log($"Ошибка в еженедельном отчёте: {ex}");
+                }
+
+                var nextRun = DateTime.Now.Date.AddDays(7).Add(boneMarrowReportTime);
+                logger.Log($"Следующий еженедельный отчёт в {nextRun:yyyy-MM-dd HH:mm}");
+
+            }, null, timeUntilFirstRun, TimeSpan.FromDays(7)); // Timer, который будет вызывать переданную функцию каждые 7 дней
+        }
+
         // Остановка службы
         public override async Task StopAsync(CancellationToken cancellationToken)
         {
             logger.Log("Служба формирования отчета по нагрузке анализаторов останавливается");
             _timer?.Dispose();
+            weeklyTimer?.Dispose();
             await base.StopAsync(cancellationToken);
         }
     }

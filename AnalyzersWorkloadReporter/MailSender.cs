@@ -16,11 +16,17 @@ namespace AnalyzersWorkloadReporter
         public const string send_mail = "noreply@fccho-moscow.ru";
         public const string send_mail_pswd = "Fsfds#13";
 
-        public const string send_mail_subj = "Отчет по нагрузке анализаторов";
-        public const string send_mail_text = "Отчет по нагрузке лабораторных анализаторов";
+        //public const string send_mail_subj = "Отчет по нагрузке анализаторов";
+        //public const string send_mail_text = "Отчет по нагрузке лабораторных анализаторов";
 
-        string[] emailsTo = { "anton.petuhov@dgoi.ru", "anna.mininkova@dgoi.ru" };
+        private string send_mail_subj;
+        private string send_mail_text;
+
+        //string[] emailsTo = { "anton.petuhov@dgoi.ru", "anna.mininkova@dgoi.ru" };
         //string[] emailsTo = { "anton.petuhov@dgoi.ru" };
+
+        string[] emailsTo;
+
 
         string file;
         // архивная папка
@@ -32,6 +38,14 @@ namespace AnalyzersWorkloadReporter
         public MailSender(Logger logger)
         {
             _logger = logger;
+        }
+
+        public MailSender(Logger logger, string[] emails, string send_mail_subj, string send_mail_text)
+        {
+            _logger = logger;
+            emailsTo = emails;
+            this.send_mail_subj = send_mail_subj;
+            this.send_mail_text = send_mail_text;
         }
 
         public async Task SendEmailAsync(string file)
