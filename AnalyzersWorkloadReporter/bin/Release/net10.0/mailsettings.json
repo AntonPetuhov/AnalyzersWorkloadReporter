@@ -1,0 +1,19 @@
+{
+  "BoneMarrow": {
+    "emailsTo": [
+      "anton.petuhov@dgoi.ru",
+      "aleksandr.poletaev@dgoi.ru",
+      "Svetlana.Plyasunova@dgoi.ru"
+    ],
+    "mail_subject": "Отчет по количеству пунктатов",
+    "mail_body": "Отчет по количеству пунктатов КМ (+ пунктаты ЩЖ, ЛУ, СЖ)"
+  },
+  "AnalyzersWorkload": {
+    "emailsTo": [
+      "anton.petuhov@dgoi.ru",
+      "anna.mininkova@dgoi.ru"
+    ],
+    "Subject": "Отчет по нагрузке анализаторов",
+    "Body": "Отчет по нагрузке лабораторных анализаторов"
+  }
+}

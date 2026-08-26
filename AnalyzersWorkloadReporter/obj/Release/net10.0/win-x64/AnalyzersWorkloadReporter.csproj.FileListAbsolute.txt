@@ -257,7 +257,6 @@ C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadR
 C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\bin\Release\net10.0\win-x64\hostfxr.dll
 C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\bin\Release\net10.0\win-x64\hostpolicy.dll
 C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\bin\Release\net10.0\win-x64\mscordaccore.dll
-C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\bin\Release\net10.0\win-x64\mscordaccore_amd64_amd64_10.0.726.21808.dll
 C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\bin\Release\net10.0\win-x64\mscordbi.dll
 C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\bin\Release\net10.0\win-x64\mscorrc.dll
 C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\bin\Release\net10.0\win-x64\msquic.dll
@@ -273,3 +272,5 @@ C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadR
 C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\obj\Release\net10.0\win-x64\AnalyzersWorkloadReporter.genruntimeconfig.cache
 C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\obj\Release\net10.0\win-x64\ref\AnalyzersWorkloadReporter.dll
 C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\obj\Release\net10.0\win-x64\AnalyzersWorkloadReporter.sourcelink.json
+C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\bin\Release\net10.0\win-x64\mailsettings.json
+C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\bin\Release\net10.0\win-x64\mscordaccore_amd64_amd64_10.0.1026.32716.dll

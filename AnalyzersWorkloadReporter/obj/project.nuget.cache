@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "XKfddfI+wmc=",
+  "dgSpecHash": "oQiyLxmddL8=",
   "success": true,
   "projectFilePath": "C:\\Users\\anton.petuhov\\source\\repos\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter.csproj",
   "expectedPackageFiles": [
@@ -61,5 +61,66 @@
     "C:\\Users\\anton.petuhov\\.nuget\\packages\\system.security.cryptography.xml\\10.0.7\\system.security.cryptography.xml.10.0.7.nupkg.sha512",
     "C:\\Users\\anton.petuhov\\.nuget\\packages\\system.serviceprocess.servicecontroller\\10.0.8\\system.serviceprocess.servicecontroller.10.0.8.nupkg.sha512"
   ],
-  "logs": []
+  "logs": [
+    {
+      "code": "NU1903",
+      "level": "Warning",
+      "message": "У пакета \"System.Security.Cryptography.Xml\" 10.0.7 есть известная уязвимость https://github.com/advisories/GHSA-23rf-6693-g89p (уровень серьезности: высокий уровень)",
+      "projectPath": "C:\\Users\\anton.petuhov\\source\\repos\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter.csproj",
+      "warningLevel": 1,
+      "filePath": "C:\\Users\\anton.petuhov\\source\\repos\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter.csproj",
+      "libraryId": "System.Security.Cryptography.Xml",
+      "targetGraphs": [
+        "net10.0"
+      ]
+    },
+    {
+      "code": "NU1903",
+      "level": "Warning",
+      "message": "У пакета \"System.Security.Cryptography.Xml\" 10.0.7 есть известная уязвимость https://github.com/advisories/GHSA-8q5v-6pqq-x66h (уровень серьезности: высокий уровень)",
+      "projectPath": "C:\\Users\\anton.petuhov\\source\\repos\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter.csproj",
+      "warningLevel": 1,
+      "filePath": "C:\\Users\\anton.petuhov\\source\\repos\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter.csproj",
+      "libraryId": "System.Security.Cryptography.Xml",
+      "targetGraphs": [
+        "net10.0"
+      ]
+    },
+    {
+      "code": "NU1903",
+      "level": "Warning",
+      "message": "У пакета \"System.Security.Cryptography.Xml\" 10.0.7 есть известная уязвимость https://github.com/advisories/GHSA-cvvh-rhrc-wg4q (уровень серьезности: высокий уровень)",
+      "projectPath": "C:\\Users\\anton.petuhov\\source\\repos\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter.csproj",
+      "warningLevel": 1,
+      "filePath": "C:\\Users\\anton.petuhov\\source\\repos\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter.csproj",
+      "libraryId": "System.Security.Cryptography.Xml",
+      "targetGraphs": [
+        "net10.0"
+      ]
+    },
+    {
+      "code": "NU1903",
+      "level": "Warning",
+      "message": "У пакета \"System.Security.Cryptography.Xml\" 10.0.7 есть известная уязвимость https://github.com/advisories/GHSA-g8r8-53c2-pm3f (уровень серьезности: высокий уровень)",
+      "projectPath": "C:\\Users\\anton.petuhov\\source\\repos\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter.csproj",
+      "warningLevel": 1,
+      "filePath": "C:\\Users\\anton.petuhov\\source\\repos\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter.csproj",
+      "libraryId": "System.Security.Cryptography.Xml",
+      "targetGraphs": [
+        "net10.0"
+      ]
+    },
+    {
+      "code": "NU1903",
+      "level": "Warning",
+      "message": "У пакета \"System.Security.Cryptography.Xml\" 10.0.7 есть известная уязвимость https://github.com/advisories/GHSA-mmjf-rqrv-855v (уровень серьезности: высокий уровень)",
+      "projectPath": "C:\\Users\\anton.petuhov\\source\\repos\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter.csproj",
+      "warningLevel": 1,
+      "filePath": "C:\\Users\\anton.petuhov\\source\\repos\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter.csproj",
+      "libraryId": "System.Security.Cryptography.Xml",
+      "targetGraphs": [
+        "net10.0"
+      ]
+    }
+  ]
 }

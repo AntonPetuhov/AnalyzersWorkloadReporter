@@ -13,8 +13,10 @@ namespace AnalyzersWorkloadReporter
         //private readonly DayOfWeek boneMarrowReportDay = DayOfWeek.Monday;
         //private readonly TimeSpan boneMarrowReportTime = new TimeSpan(9, 0, 0);
 
+        // оставил для еженедельного отчета
         private readonly DayOfWeek boneMarrowReportDay = DayOfWeek.Monday;
         private readonly TimeSpan boneMarrowReportTime = new TimeSpan(09, 10, 0);
+        //private readonly TimeSpan boneMarrowReportTime = new TimeSpan(11, 47, 0);
 
         public Worker(Logger logger)
         {
@@ -30,7 +32,8 @@ namespace AnalyzersWorkloadReporter
 
             // Настраиваем расписание
             ScheduleDailyReport();  // ежедневный отчет (по нагрузке анализаторов)
-            ScheduleWeeklyReport(); // еженедельный отчет (по кол-ву пунктатов КМ)
+            //ScheduleWeeklyReport(); // еженедельный отчет (по кол-ву пунктатов КМ)
+            ScheduleDailyKMReport(); // ежедневный отчет (по кол-ву пунктатов КМ)
 
             await Task.CompletedTask;
         }
@@ -47,7 +50,7 @@ namespace AnalyzersWorkloadReporter
 
             var timeUntilFirstRun = scheduledTime - now;
 
-            logger.Log($"Первый запуск запланирован на {scheduledTime:yyyy-MM-dd HH:mm:ss}");
+            logger.Log($"Отчет по нагрузке анализаторов. Первый запуск запланирован на {scheduledTime:yyyy-MM-dd HH:mm:ss}");
 
             //_timer = new Timer(_ => reporter.StartReporter(), null, timeUntilFirstRun, TimeSpan.FromDays(1));
             _timer = new Timer(_ =>
@@ -57,6 +60,43 @@ namespace AnalyzersWorkloadReporter
                 {
                     logger.Log($"Ежедневный запуск отчёта в {DateTime.Now}");
                     reporter.StartReporter();
+                }
+                catch (Exception ex)
+                {
+                    logger.Log(ex.ToString());
+                }
+
+                logger.Log($"Следующий запуск отчёта в {DateTime.Now.AddDays(1):yyyy-MM-dd HH:mm}");
+            }
+            , null, timeUntilFirstRun, TimeSpan.FromDays(1));
+        }
+
+        // ежедневный отчет по пунктатам
+        private void ScheduleDailyKMReport()
+        {
+            // Даты по которым будем формировать отчет
+            //DateTime dateFrom = DateTime.Today.AddDays(-7); // для тестирования
+            DateTime dateFrom = DateTime.Today.AddDays(-1);
+            DateTime dateTo = DateTime.Today.AddDays(-1).AddHours(23).AddMinutes(59).AddSeconds(59);
+
+            var now = DateTime.Now;
+            var scheduledTime = new DateTime(now.Year, now.Month, now.Day, 09, 05, 0);
+            //var scheduledTime = new DateTime(now.Year, now.Month, now.Day, 14, 50, 0);
+
+            if (now > scheduledTime)
+                scheduledTime = scheduledTime.AddDays(1);
+
+            var timeUntilFirstRun = scheduledTime - now;
+
+            logger.Log($"Отчет по пунктатам. Первый запуск запланирован на {scheduledTime:yyyy-MM-dd HH:mm:ss}");
+
+            _timer = new Timer(_ =>
+            {
+                //logger.Log($"Ежедневный запуск отчёта в {DateTime.Now}");
+                try
+                {
+                    logger.Log($"Ежедневный запуск отчёта в {DateTime.Now}");
+                    boneMarrowReporter.GenerateReportAsync(dateFrom, dateTo);
                 }
                 catch (Exception ex)
                 {

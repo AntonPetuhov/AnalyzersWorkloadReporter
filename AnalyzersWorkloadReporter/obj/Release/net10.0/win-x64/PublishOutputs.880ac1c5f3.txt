@@ -1,5 +1,6 @@
 C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\bin\Release\net10.0\publish\win-x64\appsettings.Development.json
 C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\bin\Release\net10.0\publish\win-x64\appsettings.json
+C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\bin\Release\net10.0\publish\win-x64\mailsettings.json
 C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\bin\Release\net10.0\publish\win-x64\AnalyzersWorkloadReporter.pdb
 C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\bin\Release\net10.0\publish\win-x64\Microsoft.Data.SqlClient.SNI.dll
 C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\bin\Release\net10.0\publish\win-x64\AnalyzersWorkloadReporter.exe

@@ -23,7 +23,11 @@ namespace AnalyzersWorkloadReporter
 
         Logger reportlogger = new Logger(AppDomain.CurrentDomain.BaseDirectory); // логгер 
 
-        string[] emailsTo = { "anton.petuhov@dgoi.ru", "anna.mininkova@dgoi.ru" }; // кому отправляем отчет
+
+        private const string ReportKey = "AnalyzersWorkload";
+        private readonly ReportMailSettings settings;
+        //string[] emailsTo = { "anton.petuhov@dgoi.ru", "anna.mininkova@dgoi.ru" }; // кому отправляем отчет
+        string[] emailsTo = { "anton.petuhov@dgoi.ru" }; // кому отправляем отчет
         private const string send_mail_subj = "Отчет по нагрузке анализаторов";
         private const string send_mail_text = "Отчет по нагрузке лабораторных анализаторов";
 
@@ -54,6 +58,7 @@ namespace AnalyzersWorkloadReporter
             { "COBE411",    ("Иммунология",Color.Orange) },
             { "ARCHT",      ("Иммунология",Color.Orange) },
             { "ARCH2",      ("Иммунология",Color.Orange) },
+            { "VIDAS",      ("Иммунология",Color.Orange) },
             { "ORTHO",      ("Группы крови",Color.LightCoral) },
             { "ORTHOVSN",   ("Группы крови",Color.LightCoral) },
             { "GALILEON",   ("Группы крови",Color.LightCoral) },
@@ -145,6 +150,8 @@ namespace AnalyzersWorkloadReporter
                     return "Cobas u411";
                 case "TEG":
                     return "TEG 5000";
+                case "VIDAS":
+                    return "Mini Vidas";
                 default:
                     return analyzer_code;
             }
