@@ -13,6 +13,7 @@ namespace AnalyzersWorkloadReporter
     public class BoneMarrowReporter
     {
         private const string ReportKey = "BoneMarrow";
+        //private const string ReportKey = "TestReport";
         private readonly ReportMailSettings settings;
 
         private readonly Logger logger;
@@ -53,7 +54,6 @@ namespace AnalyzersWorkloadReporter
                 logger.Log($"Начало формирования отчета по пунктатам КМ. Дата формирования: {DateTime.Now.ToString()}");
 
                 List<BoneMarrowRecord> records = new List<BoneMarrowRecord>();
-
 
                 //DateTime endDate = DateTime.Today.AddDays(-1);
                 //DateTime startDate = endDate.AddDays(-6);
@@ -115,43 +115,50 @@ namespace AnalyzersWorkloadReporter
 
             string query = "SELECT CAST(rs.Req_Status_Chg_Date AS DATE) AS Дата, 'Принято заказов' AS Название, COUNT(DISTINCT rs.Request) AS Количество " +
                            "FROM Request.Request_Status rs " +
-                           "WHERE rs.status = 2 AND rs.Req_Status_Chg_Date >= @StartDate AND rs.Req_Status_Chg_Date < DATEADD(DAY, 1, @EndDate) " +
+                           //"WHERE rs.status = 2 AND rs.Req_Status_Chg_Date >= @StartDate AND rs.Req_Status_Chg_Date < DATEADD(DAY, 1, @EndDate) " +
+                           "WHERE rs.status = 2 AND rs.Req_Status_Chg_Date >= @StartDate AND rs.Req_Status_Chg_Date <= @EndDate " +
                            "GROUP BY CAST(rs.Req_Status_Chg_Date AS DATE) " +
                            "UNION ALL " +
                            "SELECT CAST(reg.RegDate AS DATE) AS Дата, 'Принято пунктатов' AS Название, COUNT(s.Biomaterial) AS Количество " +
                            "FROM Request.Sample s " +
                            "CROSS APPLY(SELECT rs2.Req_Status_Chg_Date AS RegDate FROM Request.Request_Status rs2 WHERE rs2.Request = s.Request AND rs2.Status = 2) reg " +
-                           "WHERE reg.RegDate >= @StartDate AND reg.RegDate < DATEADD(DAY, 1, @EndDate) " +
+                           //"WHERE reg.RegDate >= @StartDate AND reg.RegDate < DATEADD(DAY, 1, @EndDate) " +
+                           "WHERE reg.RegDate >= @StartDate AND reg.RegDate <= @EndDate " +
                            "GROUP BY CAST(reg.RegDate AS DATE) " +
                            "UNION ALL " +
                            "SELECT CAST(val.ValDate AS DATE) AS Дата, 'Выдано заключений - описание' AS Название, COUNT(DISTINCT dfr.Request) AS Количество " +
                            "FROM Request.Dyn_Field_Req dfr " +
                            "CROSS APPLY(SELECT rs3.Req_Status_Chg_Date AS ValDate FROM Request.Request_Status rs3 WHERE rs3.Request = dfr.Request AND rs3.Status = 7) val " +
-                           "WHERE dfr.Dyn_Field_Item IN(65, 66, 68, 102) AND val.ValDate >= @StartDate AND val.ValDate < DATEADD(DAY, 1, @EndDate) " +
+                           //"WHERE dfr.Dyn_Field_Item IN(65, 66, 68, 102) AND val.ValDate >= @StartDate AND val.ValDate < DATEADD(DAY, 1, @EndDate) " +
+                           "WHERE dfr.Dyn_Field_Item IN(65, 66, 68, 102) AND val.ValDate >= @StartDate AND val.ValDate <= @EndDate " +
                            "GROUP BY CAST(val.ValDate AS DATE) " +
                            "UNION ALL " +
                            "SELECT CAST(val.ValDate AS DATE) AS Дата, 'Выдано заключений - поиск' AS Название, COUNT(DISTINCT dfr.Request) AS Количество " +
                            "FROM Request.Dyn_Field_Req dfr " +
                            "CROSS APPLY(SELECT rs3.Req_Status_Chg_Date AS ValDate FROM Request.Request_Status rs3 WHERE rs3.Request = dfr.Request AND rs3.Status = 7) val " +
-                           "WHERE dfr.Dyn_Field_Item IN(65, 67, 68, 101, 102, 103) AND val.ValDate >= @StartDate AND val.ValDate < DATEADD(DAY, 1, @EndDate) " +
+                           //"WHERE dfr.Dyn_Field_Item IN(65, 67, 68, 101, 102, 103) AND val.ValDate >= @StartDate AND val.ValDate < DATEADD(DAY, 1, @EndDate) " +
+                           "WHERE dfr.Dyn_Field_Item IN(65, 67, 68, 101, 102, 103) AND val.ValDate >= @StartDate AND val.ValDate <= @EndDate " +
                            "GROUP BY CAST(val.ValDate AS DATE) " +
                            "UNION ALL " +
                            "SELECT CAST(val.ValDate AS DATE) AS Дата, 'Выдано заключений - Заключения ОЛ' AS Название, COUNT(DISTINCT dfr.Request) AS Количество " +
                            "FROM Request.Dyn_Field_Req dfr " +
                            "CROSS APPLY(SELECT rs3.Req_Status_Chg_Date AS ValDate FROM Request.Request_Status rs3 WHERE rs3.Request = dfr.Request AND rs3.Status = 7) val " +
-                           "WHERE dfr.Dyn_Field_Item IN(70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99) AND val.ValDate >= @StartDate AND val.ValDate < DATEADD(DAY, 1, @EndDate) " +
+                           //"WHERE dfr.Dyn_Field_Item IN(70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99) AND val.ValDate >= @StartDate AND val.ValDate < DATEADD(DAY, 1, @EndDate) " +
+                           "WHERE dfr.Dyn_Field_Item IN(70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99) AND val.ValDate >= @StartDate AND val.ValDate <= @EndDate " +
                            "GROUP BY CAST(val.ValDate AS DATE) " +
                            "UNION ALL " +
                            "SELECT CAST(val.ValDate AS DATE) AS Дата, 'Выдано заключений - материал не диагностический' AS Название, COUNT(DISTINCT dfr.Request) AS Количество " +
                            "FROM Request.Dyn_Field_Req dfr " +
                            "CROSS APPLY(SELECT rs3.Req_Status_Chg_Date AS ValDate FROM Request.Request_Status rs3 WHERE rs3.Request = dfr.Request AND rs3.Status = 7) val " +
-                           "WHERE dfr.Dyn_Field_Item IN(69) AND val.ValDate >= @StartDate AND val.ValDate < DATEADD(DAY, 1, @EndDate) " +
+                           //"WHERE dfr.Dyn_Field_Item IN(69) AND val.ValDate >= @StartDate AND val.ValDate < DATEADD(DAY, 1, @EndDate) " +
+                           "WHERE dfr.Dyn_Field_Item IN(69) AND val.ValDate >= @StartDate AND val.ValDate <= @EndDate " +
                            "GROUP BY CAST(val.ValDate AS DATE) " +
                            "UNION ALL " +
                            "SELECT CAST(val2.ValDate AS DATE) AS Дата, 'Выдано пунктатов' AS Название, COUNT(s2.Biomaterial) AS Количество " +
                            "FROM Request.Sample s2 " +
                            "CROSS APPLY(SELECT rs4.Req_Status_Chg_Date AS ValDate FROM Request.Request_Status rs4 WHERE rs4.Request = s2.Request AND rs4.Status = 7) val2 " +
-                           "WHERE val2.ValDate >= @StartDate AND val2.ValDate < DATEADD(DAY, 1, @EndDate) " +
+                           //"WHERE val2.ValDate >= @StartDate AND val2.ValDate < DATEADD(DAY, 1, @EndDate) " +
+                           "WHERE val2.ValDate >= @StartDate AND val2.ValDate <= @EndDate " +
                            "GROUP BY CAST(val2.ValDate AS DATE)";
 
             using (SqlConnection connection = new SqlConnection(myeloConnectionString))
@@ -239,14 +246,23 @@ namespace AnalyzersWorkloadReporter
                             {
                                 records.Add(new BoneMarrowRecord
                                 {
-                                    Date = reader.GetDateTime(0),
-                                    Name = reader.GetString(1),
+                                    Date = reader.IsDBNull(0) ? startDate : reader.GetDateTime(0),
+                                    Name = reader.IsDBNull(1) ? "-" : reader.GetString(1),
                                     //Count = reader.GetInt32(2)
                                     Count = reader.IsDBNull(2) ? 0 : (int)reader.GetDouble(2)
                                 });
                             }
 
                             logger.Log($"Данные получены.");
+                        }
+                        else
+                        {
+                            records.Add(new BoneMarrowRecord
+                            {
+                                Date = startDate,
+                                Name = "-",
+                                Count = 0
+                            });
                         }
                     }
                 }
@@ -482,27 +498,32 @@ namespace AnalyzersWorkloadReporter
             int lastRow = currentRow - 1;
             int lastCol = totalCol;
 
-            // Заголовки
-            using (var headerRange = worksheet.Cells[1, 1, 1, lastCol])
+            // форматируем если есть хотя бы одна строка данных
+            if (lastRow >= 2 && lastCol >= 1)
             {
-                headerRange.Style.Font.Bold = true;
-                headerRange.Style.Fill.PatternType = ExcelFillStyle.Solid;
-                headerRange.Style.Fill.BackgroundColor.SetColor(Color.LightGray);
-                headerRange.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
-                headerRange.Style.Border.BorderAround(ExcelBorderStyle.Thin);
-            }
+                // Заголовки
+                using (var headerRange = worksheet.Cells[1, 1, 1, lastCol])
+                {
+                    headerRange.Style.Font.Bold = true;
+                    headerRange.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    headerRange.Style.Fill.BackgroundColor.SetColor(Color.LightGray);
+                    headerRange.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                    headerRange.Style.Border.BorderAround(ExcelBorderStyle.Thin);
+                }
 
-            // Границы для всех данных
-            using (var dataRange = worksheet.Cells[2, 1, lastRow, lastCol])
-            {
-                dataRange.Style.Border.Left.Style = ExcelBorderStyle.Thin;
-                dataRange.Style.Border.Right.Style = ExcelBorderStyle.Thin;
-                dataRange.Style.Border.Top.Style = ExcelBorderStyle.Thin;
-                dataRange.Style.Border.Bottom.Style = ExcelBorderStyle.Thin;
-            }
+                // Границы для всех данных
+                using (var dataRange = worksheet.Cells[2, 1, lastRow, lastCol])
+                {
+                    dataRange.Style.Border.Left.Style = ExcelBorderStyle.Thin;
+                    dataRange.Style.Border.Right.Style = ExcelBorderStyle.Thin;
+                    dataRange.Style.Border.Top.Style = ExcelBorderStyle.Thin;
+                    dataRange.Style.Border.Bottom.Style = ExcelBorderStyle.Thin;
+                }
 
-            // Автоподбор ширины
-            worksheet.Cells.AutoFitColumns();
+                // Автоподбор ширины
+                worksheet.Cells.AutoFitColumns();
+            }
+   
         }
 
         // Добавление выгрузки по другим пунктатам в отчет

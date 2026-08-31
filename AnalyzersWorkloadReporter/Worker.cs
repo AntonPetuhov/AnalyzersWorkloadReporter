@@ -5,6 +5,7 @@ namespace AnalyzersWorkloadReporter
         private Logger logger;
         private Timer _timer;
         private Timer weeklyTimer;
+        private Timer dailyKMtimer;
 
         Reporter reporter; // отчетник по нагрузке
 
@@ -43,7 +44,7 @@ namespace AnalyzersWorkloadReporter
         {
             var now = DateTime.Now;
             var scheduledTime = new DateTime(now.Year, now.Month, now.Day, 09, 00, 0);
-            //var scheduledTime = new DateTime(now.Year, now.Month, now.Day, 14, 50, 0);
+            //var scheduledTime = new DateTime(now.Year, now.Month, now.Day, 15, 12, 0);
 
             if (now > scheduledTime)
                 scheduledTime = scheduledTime.AddDays(1);
@@ -74,14 +75,9 @@ namespace AnalyzersWorkloadReporter
         // ежедневный отчет по пунктатам
         private void ScheduleDailyKMReport()
         {
-            // Даты по которым будем формировать отчет
-            //DateTime dateFrom = DateTime.Today.AddDays(-7); // для тестирования
-            DateTime dateFrom = DateTime.Today.AddDays(-1);
-            DateTime dateTo = DateTime.Today.AddDays(-1).AddHours(23).AddMinutes(59).AddSeconds(59);
-
             var now = DateTime.Now;
             var scheduledTime = new DateTime(now.Year, now.Month, now.Day, 09, 05, 0);
-            //var scheduledTime = new DateTime(now.Year, now.Month, now.Day, 14, 50, 0);
+            //var scheduledTime = new DateTime(now.Year, now.Month, now.Day, 15, 53, 0);
 
             if (now > scheduledTime)
                 scheduledTime = scheduledTime.AddDays(1);
@@ -90,8 +86,15 @@ namespace AnalyzersWorkloadReporter
 
             logger.Log($"Отчет по пунктатам. Первый запуск запланирован на {scheduledTime:yyyy-MM-dd HH:mm:ss}");
 
-            _timer = new Timer(_ =>
+            dailyKMtimer = new Timer(_ =>
             {
+                // Даты по которым будем формировать отчет
+                //DateTime dateFrom = DateTime.Today.AddDays(-7); // для тестирования
+                DateTime dateFrom = DateTime.Today.AddDays(-1);
+                DateTime dateTo = DateTime.Today.AddDays(-1).AddHours(23).AddMinutes(59).AddSeconds(59);
+
+                logger.Log($"Вызов отчёта с датами: {dateFrom:yyyy-MM-dd HH:mm:ss} - {dateTo:yyyy-MM-dd HH:mm:ss}");
+
                 //logger.Log($"Ежедневный запуск отчёта в {DateTime.Now}");
                 try
                 {
@@ -154,6 +157,7 @@ namespace AnalyzersWorkloadReporter
         {
             logger.Log("Служба формирования отчета по нагрузке анализаторов останавливается");
             _timer?.Dispose();
+            dailyKMtimer?.Dispose();
             weeklyTimer?.Dispose();
             await base.StopAsync(cancellationToken);
         }

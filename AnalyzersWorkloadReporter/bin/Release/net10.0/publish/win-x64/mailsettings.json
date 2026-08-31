@@ -6,14 +6,21 @@
       "Svetlana.Plyasunova@dgoi.ru"
     ],
     "mail_subject": "Отчет по количеству пунктатов",
-    "mail_body": "Отчет по количеству пунктатов КМ (+ пунктаты ЩЖ, ЛУ, СЖ)"
+    "mail_body": "Отчет по количеству пунктатов КМ (+ пунктаты ЩЖ, ЛУ, СЖ, паращитовидной железы)"
   },
   "AnalyzersWorkload": {
     "emailsTo": [
       "anton.petuhov@dgoi.ru",
       "anna.mininkova@dgoi.ru"
     ],
-    "Subject": "Отчет по нагрузке анализаторов",
-    "Body": "Отчет по нагрузке лабораторных анализаторов"
+    "mail_subject": "Отчет по нагрузке анализаторов",
+    "mail_body": "Отчет по нагрузке лабораторных анализаторов"
+  },
+  "TestReport": {
+    "emailsTo": [
+      "anton.petuhov@dgoi.ru"
+    ],
+    "mail_subject": "Тестирование службы отчетов",
+    "mail_body": "Тестирование службы отчетов"
   }
 }

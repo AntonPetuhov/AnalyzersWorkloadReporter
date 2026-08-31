@@ -2,16 +2,25 @@
   "BoneMarrow": {
     "emailsTo": [
       "anton.petuhov@dgoi.ru",
-      "aleksandr.poletaev@dgoi.ru"
+      "aleksandr.poletaev@dgoi.ru",
+      "Svetlana.Plyasunova@dgoi.ru"
     ],
     "mail_subject": "Отчет по количеству пунктатов",
-    "mail_body": "Отчет по количеству пунктатов КМ (+ пунктаты ЩЖ, ЛУ, СЖ)"
+    "mail_body": "Отчет по количеству пунктатов КМ (+ пунктаты ЩЖ, ЛУ, СЖ, паращитовидной железы)"
   },
   "AnalyzersWorkload": {
     "emailsTo": [
+      "anton.petuhov@dgoi.ru",
+      "anna.mininkova@dgoi.ru"
+    ],
+    "mail_subject": "Отчет по нагрузке анализаторов",
+    "mail_body": "Отчет по нагрузке лабораторных анализаторов"
+  },
+  "TestReport": {
+    "emailsTo": [
       "anton.petuhov@dgoi.ru"
     ],
-    "Subject": "Другой отчет",
-    "Body": "Текст другого отчета"
+    "mail_subject": "Тестирование службы отчетов",
+    "mail_body": "Тестирование службы отчетов"
   }
 }

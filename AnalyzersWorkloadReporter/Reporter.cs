@@ -22,7 +22,7 @@ namespace AnalyzersWorkloadReporter
         static DateTime validateDateTo;
 
         Logger reportlogger = new Logger(AppDomain.CurrentDomain.BaseDirectory); // логгер 
-
+        private readonly MailSender mailSender;
 
         private const string ReportKey = "AnalyzersWorkload";
         private readonly ReportMailSettings settings;
@@ -30,6 +30,12 @@ namespace AnalyzersWorkloadReporter
         string[] emailsTo = { "anton.petuhov@dgoi.ru" }; // кому отправляем отчет
         private const string send_mail_subj = "Отчет по нагрузке анализаторов";
         private const string send_mail_text = "Отчет по нагрузке лабораторных анализаторов";
+
+        public Reporter()
+        {
+            this.settings = new ReportMailSettings();
+            mailSender = new MailSender(reportlogger);
+        }
 
         // Определение типов анализаторов и их цветов
         private readonly Dictionary<string, (string Type, Color Color)> analyzerRules = new()
@@ -339,8 +345,9 @@ namespace AnalyzersWorkloadReporter
                 try
                 {
                     // отправка отчета на email
-                    //var emailService = new MailSender(reportlogger);
-                    var emailService = new MailSender(reportlogger, emailsTo, send_mail_subj, send_mail_text);
+                    var mailSettings = settings.GetSettings(ReportKey);
+                    var emailService = new MailSender(reportlogger, mailSettings.emailsTo, mailSettings.mail_subject, mailSettings.mail_body);
+
                     emailService.SendEmailAsync(filePath);
                 }
                 catch(Exception ex)
