@@ -3,6 +3,8 @@ namespace AnalyzersWorkloadReporter
     public class Worker : BackgroundService
     {
         private Logger logger;
+
+        // таймеры
         private Timer _timer;
         private Timer weeklyTimer;
         private Timer dailyKMtimer;
