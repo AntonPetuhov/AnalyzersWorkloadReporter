@@ -31,6 +31,10 @@ namespace AnalyzersWorkloadReporter
         private const string send_mail_subj = "Отчет по нагрузке анализаторов";
         private const string send_mail_text = "Отчет по нагрузке лабораторных анализаторов";
 
+        // для перезапуска отчета в случае исключения
+        private const int MaxRetryAttempts = 3; // колво попыток перезапуска
+        private static readonly TimeSpan RetryDelay = TimeSpan.FromMinutes(5); // перезапуск через 5 мин
+
         public Reporter()
         {
             this.settings = new ReportMailSettings();
@@ -249,6 +253,8 @@ namespace AnalyzersWorkloadReporter
                     connection.Open();
 
                     SqlCommand command = new SqlCommand(query, connection);
+                    command.CommandTimeout = 120;
+
                     using (command)
                     {
                         // создаем параметры для дат валидации
@@ -299,6 +305,8 @@ namespace AnalyzersWorkloadReporter
                     connection.Open();
 
                     SqlCommand command = new SqlCommand(queryBAK, connection);
+                    command.CommandTimeout = 120;
+
                     using (command)
                     {
                         // создаем параметры для дат валидации
@@ -359,6 +367,33 @@ namespace AnalyzersWorkloadReporter
             {
                 reportlogger.Log($"Ошибка формирования отчета {ex}");
             }   
+        }
+
+        // обертка для стартера отчета, которая будет выполнять повторные попытки запуска
+        public async Task StartReporterWithRetryAsync()
+        {
+            int attempt = 1;
+            while (attempt <= MaxRetryAttempts)
+            {
+                try
+                {
+                    reportlogger.Log($"Попытка формирования отчета № {attempt}");
+                    StartReporter(); 
+                    return;
+                }
+                catch(Exception ex)
+                {
+                    reportlogger.Log($"Попытка {attempt} не удалась: {ex.Message}");
+                    if (attempt == MaxRetryAttempts)
+                    {
+                        reportlogger.Log($"Все {MaxRetryAttempts} попыток завершились ошибкой. Отчет не сформирован.");
+                        throw; 
+                    }
+                    reportlogger.Log($"Повтор через {RetryDelay.TotalMinutes} минут...");
+                    await Task.Delay(RetryDelay);
+                    attempt++;
+                }
+            }
         }
 
         // Формируем отчет

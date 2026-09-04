@@ -16,6 +16,28 @@
     "mail_subject": "Отчет по нагрузке анализаторов",
     "mail_body": "Отчет по нагрузке лабораторных анализаторов"
   },
+  "DoctorsOrders": {
+    "emailsTo": [
+      "anton.petuhov@dgoi.ru",
+      "anna.mininkova@dgoi.ru"
+    ],
+    "mail_subject": "Отчет по назначениям",
+    "mail_body": "Отчет по назначениям врачей отделений"
+  },
+  "BoneMarrow_test": {
+    "emailsTo": [
+      "anton.petuhov@dgoi.ru"
+    ],
+    "mail_subject": "Отчет по количеству пунктатов",
+    "mail_body": "Отчет по количеству пунктатов КМ (+ пунктаты ЩЖ, ЛУ, СЖ, паращитовидной железы)"
+  },
+  "AnalyzersWorkload_test": {
+    "emailsTo": [
+      "anton.petuhov@dgoi.ru"
+    ],
+    "mail_subject": "Отчет по нагрузке анализаторов",
+    "mail_body": "Отчет по нагрузке лабораторных анализаторов"
+  },
   "TestReport": {
     "emailsTo": [
       "anton.petuhov@dgoi.ru"

@@ -113,7 +113,8 @@ namespace AnalyzersWorkloadReporter
 
             myeloConnectionString = string.Concat(myeloConnectionString, $"User Id = {user}; Password = {password}");
 
-            string query = "SELECT CAST(rs.Req_Status_Chg_Date AS DATE) AS Дата, 'Принято заказов' AS Название, COUNT(DISTINCT rs.Request) AS Количество " +
+            #region запрос старый
+            string query_ = "SELECT CAST(rs.Req_Status_Chg_Date AS DATE) AS Дата, 'Принято заказов' AS Название, COUNT(DISTINCT rs.Request) AS Количество " +
                            "FROM Request.Request_Status rs " +
                            //"WHERE rs.status = 2 AND rs.Req_Status_Chg_Date >= @StartDate AND rs.Req_Status_Chg_Date < DATEADD(DAY, 1, @EndDate) " +
                            "WHERE rs.status = 2 AND rs.Req_Status_Chg_Date >= @StartDate AND rs.Req_Status_Chg_Date <= @EndDate " +
@@ -158,6 +159,76 @@ namespace AnalyzersWorkloadReporter
                            "FROM Request.Sample s2 " +
                            "CROSS APPLY(SELECT rs4.Req_Status_Chg_Date AS ValDate FROM Request.Request_Status rs4 WHERE rs4.Request = s2.Request AND rs4.Status = 7) val2 " +
                            //"WHERE val2.ValDate >= @StartDate AND val2.ValDate < DATEADD(DAY, 1, @EndDate) " +
+                           "WHERE val2.ValDate >= @StartDate AND val2.ValDate <= @EndDate " +
+                           "GROUP BY CAST(val2.ValDate AS DATE)";
+            #endregion
+
+            string query = "SELECT CAST(rs.Req_Status_Chg_Date AS DATE) AS Дата, 'Принято заказов' AS Название, COUNT(DISTINCT rs.Request) AS Количество " +
+                           "FROM Request.Request_Status rs " +
+                           "WHERE rs.status = 2 AND rs.Req_Status_Chg_Date >= @StartDate AND rs.Req_Status_Chg_Date <= @EndDate " +
+                           "GROUP BY CAST(rs.Req_Status_Chg_Date AS DATE) " +
+                           "UNION ALL " +
+                           "SELECT CAST(reg.RegDate AS DATE) AS Дата, 'Принято пунктатов' AS Название, COUNT(s.Biomaterial) AS Количество " +
+                           "FROM Request.Sample s " +
+                           "CROSS APPLY(SELECT rs2.Req_Status_Chg_Date AS RegDate FROM Request.Request_Status rs2 WHERE rs2.Request = s.Request AND rs2.Status = 2) reg " +
+                           "WHERE reg.RegDate >= @StartDate AND reg.RegDate <= @EndDate " +
+                           "GROUP BY CAST(reg.RegDate AS DATE) " +
+                           "UNION ALL " +
+                           "SELECT CAST(val.ValDate AS DATE) AS Дата, 'Выдано заключений - описание' AS Название, COUNT(DISTINCT dfr.Request) AS Количество " +
+                           "FROM Request.Dyn_Field_Req dfr " +
+                           "CROSS APPLY(SELECT rs3.Req_Status_Chg_Date AS ValDate FROM Request.Request_Status rs3 WHERE rs3.Request = dfr.Request AND rs3.Status = 7) val " +
+                           "WHERE dfr.Dyn_Field_Item IN(65, 66, 68, 102) AND val.ValDate >= @StartDate AND val.ValDate <= @EndDate " +
+                           "GROUP BY CAST(val.ValDate AS DATE) " +
+                           "UNION ALL " +
+                           "SELECT CAST(val2.ValDate AS DATE) AS Дата, 'Выдано пунктатов - описание' AS Название, COUNT(s2.Biomaterial) AS Количество " +
+                           "FROM Request.Sample s2 " +
+                           "CROSS APPLY (SELECT rs4.Req_Status_Chg_Date AS ValDate FROM Request.Request_Status rs4 WHERE rs4.Request = s2.Request AND rs4.Status = 7) val2 " +
+                           "WHERE val2.ValDate >= @StartDate AND val2.ValDate <= @EndDate AND " +
+                           "EXISTS (SELECT * FROM Request.Dyn_Field_Req dfr " +
+                           "WHERE dfr.Request = s2.Request AND dfr.Dyn_Field_Item IN (65, 66, 68, 102)) GROUP BY CAST(val2.ValDate AS DATE) " +
+                           "UNION ALL " +
+                           "SELECT CAST(val.ValDate AS DATE) AS Дата, 'Выдано заключений - поиск' AS Название, COUNT(DISTINCT dfr.Request) AS Количество " +
+                           "FROM Request.Dyn_Field_Req dfr " +
+                           "CROSS APPLY(SELECT rs3.Req_Status_Chg_Date AS ValDate FROM Request.Request_Status rs3 WHERE rs3.Request = dfr.Request AND rs3.Status = 7) val " +
+                           "WHERE dfr.Dyn_Field_Item IN(65, 67, 68, 101, 102, 103) AND val.ValDate >= @StartDate AND val.ValDate <= @EndDate " +
+                           "GROUP BY CAST(val.ValDate AS DATE) " +
+                           "UNION ALL " +
+                           "SELECT CAST(val2.ValDate AS DATE) AS Дата, 'Выдано пунктатов - поиск' AS Название, COUNT(s2.Biomaterial) AS Количество " +
+                           "FROM Request.Sample s2 " +
+                           "CROSS APPLY (SELECT rs4.Req_Status_Chg_Date AS ValDate FROM Request.Request_Status rs4 WHERE rs4.Request = s2.Request AND rs4.Status = 7) val2 " +
+                           "WHERE val2.ValDate >= @StartDate AND val2.ValDate <= @EndDate AND " +
+                           "EXISTS (SELECT * FROM Request.Dyn_Field_Req dfr " +
+                           "WHERE dfr.Request = s2.Request AND dfr.Dyn_Field_Item IN (65, 67, 68, 101, 102, 103)) GROUP BY CAST(val2.ValDate AS DATE) " +
+                           "UNION ALL " +
+                           "SELECT CAST(val.ValDate AS DATE) AS Дата, 'Выдано заключений - Заключения ОЛ' AS Название, COUNT(DISTINCT dfr.Request) AS Количество " +
+                           "FROM Request.Dyn_Field_Req dfr " +
+                           "CROSS APPLY(SELECT rs3.Req_Status_Chg_Date AS ValDate FROM Request.Request_Status rs3 WHERE rs3.Request = dfr.Request AND rs3.Status = 7) val " +
+                           "WHERE dfr.Dyn_Field_Item IN (70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99) AND val.ValDate >= @StartDate AND val.ValDate <= @EndDate " +
+                           "GROUP BY CAST(val.ValDate AS DATE) " +
+                           "UNION ALL " +
+                           "SELECT CAST(val2.ValDate AS DATE) AS Дата, 'Выдано пунктатов - Заключения ОЛ' AS Название, COUNT(s2.Biomaterial) AS Количество " +
+                           "FROM Request.Sample s2 " +
+                           "CROSS APPLY (SELECT rs4.Req_Status_Chg_Date AS ValDate FROM Request.Request_Status rs4 WHERE rs4.Request = s2.Request AND rs4.Status = 7) val2 " +
+                           "WHERE val2.ValDate >= @StartDate AND val2.ValDate <= @EndDate AND " +
+                           "EXISTS (SELECT * FROM Request.Dyn_Field_Req dfr " +
+                           "WHERE dfr.Request = s2.Request AND dfr.Dyn_Field_Item IN (70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99)) GROUP BY CAST(val2.ValDate AS DATE) " +
+                           "UNION ALL " +
+                           "SELECT CAST(val.ValDate AS DATE) AS Дата, 'Выдано заключений - материал не диагностический' AS Название, COUNT(DISTINCT dfr.Request) AS Количество " +
+                           "FROM Request.Dyn_Field_Req dfr " +
+                           "CROSS APPLY(SELECT rs3.Req_Status_Chg_Date AS ValDate FROM Request.Request_Status rs3 WHERE rs3.Request = dfr.Request AND rs3.Status = 7) val " +
+                           "WHERE dfr.Dyn_Field_Item IN (69) AND val.ValDate >= @StartDate AND val.ValDate <= @EndDate " +
+                           "GROUP BY CAST(val.ValDate AS DATE) " +
+                           "UNION ALL " +
+                           "SELECT CAST(val2.ValDate AS DATE) AS Дата, 'Выдано пунктатов - материал не диагностический' AS Название, COUNT(s2.Biomaterial) AS Количество " +
+                           "FROM Request.Sample s2 " +
+                           "CROSS APPLY (SELECT rs4.Req_Status_Chg_Date AS ValDate FROM Request.Request_Status rs4 WHERE rs4.Request = s2.Request AND rs4.Status = 7) val2 " +
+                           "WHERE val2.ValDate >= @StartDate AND val2.ValDate <= @EndDate AND " +
+                           "EXISTS (SELECT * FROM Request.Dyn_Field_Req dfr " +
+                           "WHERE dfr.Request = s2.Request AND dfr.Dyn_Field_Item IN (69)) GROUP BY CAST(val2.ValDate AS DATE) " +
+                           "UNION ALL " +
+                           "SELECT CAST(val2.ValDate AS DATE) AS Дата, 'Выдано пунктатов ВСЕГО' AS Название, COUNT(s2.Biomaterial) AS Количество " +
+                           "FROM Request.Sample s2 " +
+                           "CROSS APPLY(SELECT rs4.Req_Status_Chg_Date AS ValDate FROM Request.Request_Status rs4 WHERE rs4.Request = s2.Request AND rs4.Status = 7) val2 " +
                            "WHERE val2.ValDate >= @StartDate AND val2.ValDate <= @EndDate " +
                            "GROUP BY CAST(val2.ValDate AS DATE)";
 
@@ -293,7 +364,11 @@ namespace AnalyzersWorkloadReporter
                 var groups = new List<(string GroupName, List<string> Categories)>
                 {
                     ("Принято", new List<string> { "Принято заказов", "Принято пунктатов" }),
-                    ("Выдано", new List<string> { "Выдано заключений - описание", "Выдано заключений - поиск", "Выдано заключений - Заключения ОЛ", "Выдано заключений - материал не диагностический", "Выдано пунктатов" })
+                    ("Выдано", new List<string> { "Выдано заключений - описание", "Выдано пунктатов - описание",  
+                                                  "Выдано заключений - поиск", "Выдано пунктатов - поиск", 
+                                                  "Выдано заключений - Заключения ОЛ", "Выдано пунктатов - Заключения ОЛ",
+                                                  "Выдано заключений - материал не диагностический", "Выдано пунктатов - материал не диагностический",
+                                                  "Выдано пунктатов ВСЕГО" })
                 };
 
                 // заполнение заголовков: первая колонка "Показатель", затем даты, последняя "Итого"
@@ -345,15 +420,39 @@ namespace AnalyzersWorkloadReporter
                             int count = record?.Count ?? 0;
                             worksheet.Cells[currentRow, col].Value = count;
                             rowSum += count; 
-                            groupSumsByDay[group.GroupName][i] += count; // накапливает сумму по дням для всех категорий группы.
+                            //groupSumsByDay[group.GroupName][i] += count; // накапливает сумму по дням для всех категорий группы.
                             col++;
                         }
+
                         // Итого по строке
                         worksheet.Cells[currentRow, totalCol].Value = rowSum;
-                        groupTotalSums[group.GroupName] += rowSum;
+                        //groupTotalSums[group.GroupName] += rowSum;
+                        //currentRow++;
+
+                        // Применение цвета для всей строки
+                        using (var rowRange = worksheet.Cells[currentRow, 1, currentRow, totalCol])
+                        {
+                            if (group.GroupName == "Принято")
+                            {
+                                rowRange.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                                rowRange.Style.Fill.BackgroundColor.SetColor(Color.LightGreen);
+                            }
+                            else if (cat == "Выдано пунктатов ВСЕГО")
+                            {
+                                rowRange.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                                rowRange.Style.Fill.BackgroundColor.SetColor(Color.LightYellow);
+                            }
+                            else // Выдано (кроме "Выдано пунктатов ВСЕГО")
+                            {
+                                rowRange.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                                rowRange.Style.Fill.BackgroundColor.SetColor(Color.LightBlue);
+                            }
+                        }
+
                         currentRow++;
                     }
 
+                    /*
                     // Добавляем строку подитога для этой группы, после обработки всех категорий группы
                     // проверка = ли свойство GroupName текущего объекта group строке "Принято".
                     // условие? если_истина : если_ложь
@@ -374,7 +473,9 @@ namespace AnalyzersWorkloadReporter
                     // Итого по группе
                     worksheet.Cells[currentRow, totalCol].Value = groupTotal;
                     worksheet.Cells[currentRow, totalCol].Style.Font.Bold = true;
-                    currentRow++;
+                    */
+
+                    //currentRow++;
                 }
 
                 #region Форматирование

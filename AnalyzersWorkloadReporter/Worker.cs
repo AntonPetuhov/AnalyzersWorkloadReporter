@@ -6,10 +6,13 @@ namespace AnalyzersWorkloadReporter
         private Timer _timer;
         private Timer weeklyTimer;
         private Timer dailyKMtimer;
+        private Timer monthDocOrdersTimer;
 
         Reporter reporter; // отчетник по нагрузке
 
         private readonly BoneMarrowReporter boneMarrowReporter; // отчетник по пунктатам
+        private readonly DoctorsOrdersReporter doctorsOrdersReporter; // отчетник контролю назначений врачей отделений
+
         // День недели и время для запуска отчёта по пунктатам КМ
         //private readonly DayOfWeek boneMarrowReportDay = DayOfWeek.Monday;
         //private readonly TimeSpan boneMarrowReportTime = new TimeSpan(9, 0, 0);
@@ -24,6 +27,7 @@ namespace AnalyzersWorkloadReporter
             this.logger = logger;
             reporter = new Reporter();
             boneMarrowReporter = new BoneMarrowReporter(logger);
+            doctorsOrdersReporter = new DoctorsOrdersReporter(logger);
         }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -32,9 +36,10 @@ namespace AnalyzersWorkloadReporter
             logger.Log("Служба формирования отчетов запущена");
 
             // Настраиваем расписание
-            ScheduleDailyReport();  // ежедневный отчет (по нагрузке анализаторов)
-            //ScheduleWeeklyReport(); // еженедельный отчет (по кол-ву пунктатов КМ)
-            ScheduleDailyKMReport(); // ежедневный отчет (по кол-ву пунктатов КМ)
+            ScheduleDailyReport();          // ежедневный отчет (по нагрузке анализаторов)
+            //-ScheduleWeeklyReport();      // еженедельный отчет (по кол-ву пунктатов КМ)
+            ScheduleDailyKMReport();        // ежедневный отчет (по кол-ву пунктатов КМ)
+            ScheduleMonthDocOrdersReport(); // ежемесячный (назначения врачей)
 
             await Task.CompletedTask;
         }
@@ -44,7 +49,7 @@ namespace AnalyzersWorkloadReporter
         {
             var now = DateTime.Now;
             var scheduledTime = new DateTime(now.Year, now.Month, now.Day, 09, 00, 0);
-            //var scheduledTime = new DateTime(now.Year, now.Month, now.Day, 15, 12, 0);
+            //var scheduledTime = new DateTime(now.Year, now.Month, now.Day, 16, 43, 0);
 
             if (now > scheduledTime)
                 scheduledTime = scheduledTime.AddDays(1);
@@ -53,7 +58,7 @@ namespace AnalyzersWorkloadReporter
 
             logger.Log($"Отчет по нагрузке анализаторов. Первый запуск запланирован на {scheduledTime:yyyy-MM-dd HH:mm:ss}");
 
-            //_timer = new Timer(_ => reporter.StartReporter(), null, timeUntilFirstRun, TimeSpan.FromDays(1));
+            /*
             _timer = new Timer(_ =>
             {
                 //logger.Log($"Ежедневный запуск отчёта в {DateTime.Now}");
@@ -70,6 +75,25 @@ namespace AnalyzersWorkloadReporter
                 logger.Log($"Следующий запуск отчёта в {DateTime.Now.AddDays(1):yyyy-MM-dd HH:mm}");
             }
             , null, timeUntilFirstRun, TimeSpan.FromDays(1));
+            */
+
+            // замена на асинхронный вызов, чтобы не блокировать таймер
+            _timer = new Timer(_ =>
+            {
+                Task.Run(async () =>
+                {
+                    try
+                    {
+                        logger.Log($"Ежедневный запуск отчёта в {DateTime.Now}");
+                        await reporter.StartReporterWithRetryAsync();
+                    }
+                    catch (Exception ex)
+                    {
+                        logger.Log($"Ошибка после всех попыток перезапуска: {ex}");
+                    }
+                    logger.Log($"Следующий запуск отчёта в {DateTime.Now.AddDays(1):yyyy-MM-dd HH:mm}");
+                });
+            }, null, timeUntilFirstRun, TimeSpan.FromDays(1));
         }
 
         // ежедневный отчет по пунктатам
@@ -77,7 +101,7 @@ namespace AnalyzersWorkloadReporter
         {
             var now = DateTime.Now;
             var scheduledTime = new DateTime(now.Year, now.Month, now.Day, 09, 05, 0);
-            //var scheduledTime = new DateTime(now.Year, now.Month, now.Day, 15, 53, 0);
+            //var scheduledTime = new DateTime(now.Year, now.Month, now.Day, 22, 55, 0);
 
             if (now > scheduledTime)
                 scheduledTime = scheduledTime.AddDays(1);
@@ -110,6 +134,68 @@ namespace AnalyzersWorkloadReporter
             }
             , null, timeUntilFirstRun, TimeSpan.FromDays(1));
         }
+
+        #region ежемесячный отчет по назначениям врачей
+        // ежемесячный отчет по назначениям врачей
+        private void ScheduleMonthDocOrdersReport() 
+        {
+            var now = DateTime.Now;
+            // Целевое время – 1-е число текущего месяца в 09:10
+            var scheduledTime = new DateTime(now.Year, now.Month, 1, 9, 10, 0);
+            //var scheduledTime = new DateTime(now.Year, now.Month, now.Day, 10, 37, 0); // для теста
+
+            if (now > scheduledTime)
+                scheduledTime = scheduledTime.AddMonths(1);
+
+            var timeUntilFirstRun = scheduledTime - now;
+
+            logger.Log($"Ежемесячный отчёт по назначениям врачей запланирован на {scheduledTime:yyyy-MM-dd HH:mm:ss}");
+
+            // Создаём таймер с бесконечным периодом (сработает один раз)
+            if (monthDocOrdersTimer == null)
+            {
+                monthDocOrdersTimer = new Timer(MonthDocOrdersTimerCallback, null, timeUntilFirstRun, Timeout.InfiniteTimeSpan);
+            }
+            else
+            {
+                monthDocOrdersTimer.Change(timeUntilFirstRun, Timeout.InfiniteTimeSpan);
+            }
+        }
+
+        // Callback для ежемесячного таймера. Выполняет отчёт и перепланирует следующий запуск.
+        private void MonthDocOrdersTimerCallback(object state)
+        {
+            Task.Run(async () =>
+            {
+                try
+                {
+                    logger.Log($"Запуск ежемесячного отчёта по назначениям врачей в {DateTime.Now}");
+
+                    // За прошлый месяц: с первого числа прошлого месяца по последнее число включительно
+                    DateTime startDate = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1).AddMonths(-1);
+                    DateTime endDate = startDate.AddMonths(1).AddSeconds(-1); // 23:59:59 последнего дня
+
+                    logger.Log($"Период отчёта: с {startDate:dd.MM.yyyy} по {endDate:dd.MM.yyyy}");
+                    await doctorsOrdersReporter.GenerateReportAsync(startDate, endDate);
+                }
+                catch (Exception ex)
+                {
+                    logger.Log($"Ошибка в ежемесячном отчёте: {ex}");
+                }
+                finally
+                {
+                    // Перепланируем следующий запуск на следующее 1-е число
+                    var now = DateTime.Now;
+                    var nextScheduled = new DateTime(now.Year, now.Month, 1, 9, 10, 0).AddMonths(1);
+                    if (now > nextScheduled)
+                        nextScheduled = nextScheduled.AddMonths(1);
+                    var nextDue = nextScheduled - now;
+                    logger.Log($"Следующий ежемесячный отчёт в {nextScheduled:yyyy-MM-dd HH:mm:ss}");
+                    monthDocOrdersTimer.Change(nextDue, Timeout.InfiniteTimeSpan);
+                }
+            });
+        }
+        #endregion
 
         // еженедельный отчет
         private void ScheduleWeeklyReport()
@@ -159,6 +245,7 @@ namespace AnalyzersWorkloadReporter
             _timer?.Dispose();
             dailyKMtimer?.Dispose();
             weeklyTimer?.Dispose();
+            monthDocOrdersTimer?.Dispose();
             await base.StopAsync(cancellationToken);
         }
     }

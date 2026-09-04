@@ -1,0 +1,98 @@
+04.09.2026 9:30:48: Служба формирования отчетов запущена
+04.09.2026 9:30:48: Ежемесячный отчёт по назначениям врачей запланирован на 2026-09-04 09:32:00
+04.09.2026 9:32:00: Запуск ежемесячного отчёта по назначениям врачей в 04.09.2026 9:32:00
+04.09.2026 9:32:00: Период отчёта: с 01.08.2026 по 31.08.2026
+04.09.2026 9:33:11: Служба формирования отчетов запущена
+04.09.2026 9:33:11: Ежемесячный отчёт по назначениям врачей запланирован на 2026-09-04 09:34:00
+04.09.2026 9:34:00: Запуск ежемесячного отчёта по назначениям врачей в 04.09.2026 9:34:00
+04.09.2026 9:34:00: Период отчёта: с 01.08.2026 по 31.08.2026
+04.09.2026 9:34:00: Начало формирования отчета по назначениям врачей. Дата формирования: 04.09.2026 9:34:00
+04.09.2026 9:34:00: Период отчёта С: 01.08.2026 По: 31.08.2026
+04.09.2026 9:34:00: Получение данных из БД...
+04.09.2026 9:34:00: Получение данных по назначениям врачей
+04.09.2026 9:34:00: SELECT kv.ClientCode AS [Код отеделения], kv.Client AS [Отделение], kv.doctor AS [Назначивший врач], kv.RID, kv.FIO, MIN(kv.BiomaterialDate + CAST(kv.BiomaterialTime AS DATETIME)) AS [Дата и время биоматериала], kv.inv AS [Код исследования], kv.inv_name AS [Исследование], MIN(kv.RegistrationDate) AS [Дата взятия биоматериала] FROM KDLPROD..KDLReportView kv WHERE kv.ValidationDate >= @StartDate AND  kv.ValidationDate <= @EndDate AND kv.test_code NOT IN ('ГЕМ_КОМ') GROUP BY kv.ClientCode, kv.Client, kv.doctor, kv.RID, kv.FIO, kv.BiomaterialDate, kv.inv, kv.inv_name, kv.RegistrationDate ORDER BY kv.Client, kv.doctor, kv.inv_name;
+04.09.2026 9:34:12: Ошибка при формировании отчёта по назначениям врачей: System.Data.SqlTypes.SqlNullValueException: Data is Null. This method or property cannot be called on Null values.
+   at Microsoft.Data.SqlClient.SqlBuffer.ThrowIfNull()
+   at Microsoft.Data.SqlClient.SqlBuffer.get_String()
+   at Microsoft.Data.SqlClient.SqlDataReader.GetString(Int32 i)
+   at AnalyzersWorkloadReporter.DoctorsOrdersReporter.GetDataFromDB(DateTime startDate, DateTime endDate) in C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\DoctorsOrdersReporter.cs:line 122
+   at AnalyzersWorkloadReporter.DoctorsOrdersReporter.GenerateReportAsync(DateTime startDate, DateTime endDate) in C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\DoctorsOrdersReporter.cs:line 53
+04.09.2026 9:34:12: Следующий ежемесячный отчёт в 2026-10-01 09:10:00
+04.09.2026 9:44:11: Служба формирования отчетов запущена
+04.09.2026 9:44:11: Ежемесячный отчёт по назначениям врачей запланирован на 2026-09-04 09:45:00
+04.09.2026 9:45:00: Запуск ежемесячного отчёта по назначениям врачей в 04.09.2026 9:45:00
+04.09.2026 9:45:00: Период отчёта: с 01.08.2026 по 31.08.2026
+04.09.2026 9:45:00: Начало формирования отчета по назначениям врачей. Дата формирования: 04.09.2026 9:45:00
+04.09.2026 9:45:00: Период отчёта С: 01.08.2026 По: 31.08.2026
+04.09.2026 9:45:00: Получение данных из БД...
+04.09.2026 9:45:00: Получение данных по назначениям врачей
+04.09.2026 9:45:00: SELECT kv.ClientCode AS [Код отеделения], kv.Client AS [Отделение], kv.doctor AS [Назначивший врач], kv.RID, kv.FIO, MIN(kv.BiomaterialDate + CAST(kv.BiomaterialTime AS DATETIME)) AS [Дата и время биоматериала], kv.inv AS [Код исследования], kv.inv_name AS [Исследование], MIN(kv.RegistrationDate) AS [Дата взятия биоматериала] FROM KDLPROD..KDLReportView kv WHERE kv.ValidationDate >= @StartDate AND  kv.ValidationDate <= @EndDate AND kv.test_code NOT IN ('ГЕМ_КОМ') GROUP BY kv.ClientCode, kv.Client, kv.doctor, kv.RID, kv.FIO, kv.BiomaterialDate, kv.inv, kv.inv_name, kv.RegistrationDate ORDER BY kv.Client, kv.doctor, kv.inv_name;
+04.09.2026 9:45:06: Ошибка при формировании отчёта по назначениям врачей: System.Data.SqlTypes.SqlNullValueException: Data is Null. This method or property cannot be called on Null values.
+   at Microsoft.Data.SqlClient.SqlBuffer.ThrowIfNull()
+   at Microsoft.Data.SqlClient.SqlBuffer.get_String()
+   at Microsoft.Data.SqlClient.SqlDataReader.GetString(Int32 i)
+   at AnalyzersWorkloadReporter.DoctorsOrdersReporter.GetDataFromDB(DateTime startDate, DateTime endDate) in C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\DoctorsOrdersReporter.cs:line 122
+   at AnalyzersWorkloadReporter.DoctorsOrdersReporter.GenerateReportAsync(DateTime startDate, DateTime endDate) in C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\DoctorsOrdersReporter.cs:line 53
+04.09.2026 9:45:06: Следующий ежемесячный отчёт в 2026-10-01 09:10:00
+04.09.2026 10:03:34: Служба формирования отчетов запущена
+04.09.2026 10:03:34: Ежемесячный отчёт по назначениям врачей запланирован на 2026-09-04 10:05:00
+04.09.2026 10:05:00: Запуск ежемесячного отчёта по назначениям врачей в 04.09.2026 10:05:00
+04.09.2026 10:05:00: Период отчёта: с 01.08.2026 по 31.08.2026
+04.09.2026 10:05:00: Начало формирования отчета по назначениям врачей. Дата формирования: 04.09.2026 10:05:00
+04.09.2026 10:05:00: Период отчёта С: 01.08.2026 По: 31.08.2026
+04.09.2026 10:05:00: Получение данных из БД...
+04.09.2026 10:05:00: Получение данных по назначениям врачей
+04.09.2026 10:05:00: SELECT kv.ClientCode AS [Код отеделения], kv.Client AS [Отделение], kv.doctor AS [Назначивший врач], kv.RID, kv.FIO, MIN(kv.BiomaterialDate + CAST(kv.BiomaterialTime AS DATETIME)) AS [Дата и время биоматериала], kv.inv AS [Код исследования], kv.inv_name AS [Исследование], MIN(kv.RegistrationDate) AS [Дата взятия биоматериала] FROM KDLPROD..KDLReportView kv WHERE kv.ValidationDate >= @StartDate AND  kv.ValidationDate <= @EndDate AND kv.test_code NOT IN ('ГЕМ_КОМ') GROUP BY kv.ClientCode, kv.Client, kv.doctor, kv.RID, kv.FIO, kv.BiomaterialDate, kv.inv, kv.inv_name, kv.RegistrationDate ORDER BY kv.Client, kv.doctor, kv.inv_name;
+04.09.2026 10:05:08: Ошибка при формировании отчёта по назначениям врачей: System.Data.SqlTypes.SqlNullValueException: Data is Null. This method or property cannot be called on Null values.
+   at Microsoft.Data.SqlClient.SqlBuffer.ThrowIfNull()
+   at Microsoft.Data.SqlClient.SqlBuffer.get_String()
+   at Microsoft.Data.SqlClient.SqlDataReader.GetString(Int32 i)
+   at AnalyzersWorkloadReporter.DoctorsOrdersReporter.GetDataFromDB(DateTime startDate, DateTime endDate) in C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\DoctorsOrdersReporter.cs:line 122
+   at AnalyzersWorkloadReporter.DoctorsOrdersReporter.GenerateReportAsync(DateTime startDate, DateTime endDate) in C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\DoctorsOrdersReporter.cs:line 53
+04.09.2026 10:05:08: Следующий ежемесячный отчёт в 2026-10-01 09:10:00
+04.09.2026 10:12:50: Служба формирования отчетов запущена
+04.09.2026 10:12:50: Ежемесячный отчёт по назначениям врачей запланирован на 2026-09-04 10:14:00
+04.09.2026 10:14:00: Запуск ежемесячного отчёта по назначениям врачей в 04.09.2026 10:14:00
+04.09.2026 10:14:00: Период отчёта: с 01.08.2026 по 31.08.2026
+04.09.2026 10:14:00: Начало формирования отчета по назначениям врачей. Дата формирования: 04.09.2026 10:14:00
+04.09.2026 10:14:00: Период отчёта С: 01.08.2026 По: 31.08.2026
+04.09.2026 10:14:00: Получение данных из БД...
+04.09.2026 10:14:00: Получение данных по назначениям врачей
+04.09.2026 10:14:00: SELECT kv.ClientCode AS [Код отеделения], kv.Client AS [Отделение], kv.doctor AS [Назначивший врач], kv.RID, kv.FIO, ISNULL(MIN(kv.BiomaterialDate + CAST(kv.BiomaterialTime AS DATETIME)), '1900-01-01') AS[Дата и время биоматериала], kv.inv AS [Код исследования], kv.inv_name AS [Исследование], MIN(kv.RegistrationDate) AS [Дата взятия биоматериала] FROM KDLPROD..KDLReportView kv WHERE kv.ValidationDate >= @StartDate AND  kv.ValidationDate <= @EndDate AND kv.test_code NOT IN ('ГЕМ_КОМ') GROUP BY kv.ClientCode, kv.Client, kv.doctor, kv.RID, kv.FIO, kv.BiomaterialDate, kv.inv, kv.inv_name, kv.RegistrationDate ORDER BY kv.Client, kv.doctor, kv.inv_name;
+04.09.2026 10:14:07: Ошибка при формировании отчёта по назначениям врачей: System.Data.SqlTypes.SqlNullValueException: Data is Null. This method or property cannot be called on Null values.
+   at Microsoft.Data.SqlClient.SqlBuffer.ThrowIfNull()
+   at Microsoft.Data.SqlClient.SqlBuffer.get_String()
+   at Microsoft.Data.SqlClient.SqlDataReader.GetString(Int32 i)
+   at AnalyzersWorkloadReporter.DoctorsOrdersReporter.GetDataFromDB(DateTime startDate, DateTime endDate) in C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\DoctorsOrdersReporter.cs:line 126
+   at AnalyzersWorkloadReporter.DoctorsOrdersReporter.GenerateReportAsync(DateTime startDate, DateTime endDate) in C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\DoctorsOrdersReporter.cs:line 53
+04.09.2026 10:14:07: Следующий ежемесячный отчёт в 2026-10-01 09:10:00
+04.09.2026 10:22:58: Служба формирования отчетов запущена
+04.09.2026 10:22:58: Ежемесячный отчёт по назначениям врачей запланирован на 2026-09-04 10:24:00
+04.09.2026 10:24:00: Запуск ежемесячного отчёта по назначениям врачей в 04.09.2026 10:24:00
+04.09.2026 10:24:00: Период отчёта: с 01.08.2026 по 31.08.2026
+04.09.2026 10:24:00: Начало формирования отчета по назначениям врачей. Дата формирования: 04.09.2026 10:24:00
+04.09.2026 10:24:00: Период отчёта С: 01.08.2026 По: 31.08.2026
+04.09.2026 10:24:00: Получение данных из БД...
+04.09.2026 10:24:00: Получение данных по назначениям врачей
+04.09.2026 10:24:00: SELECT kv.ClientCode AS [Код отеделения], kv.Client AS [Отделение], kv.doctor AS [Назначивший врач], kv.RID, kv.FIO, MIN(kv.BiomaterialDate + CAST(kv.BiomaterialTime AS DATETIME)) AS [Дата и время биоматериала], kv.inv AS [Код исследования], kv.inv_name AS [Исследование], MIN(kv.RegistrationDate) AS [Дата взятия биоматериала] FROM KDLPROD..KDLReportView kv WHERE kv.ValidationDate >= @StartDate AND  kv.ValidationDate <= @EndDate AND kv.test_code NOT IN ('ГЕМ_КОМ') GROUP BY kv.ClientCode, kv.Client, kv.doctor, kv.RID, kv.FIO, kv.BiomaterialDate, kv.inv, kv.inv_name, kv.RegistrationDate ORDER BY kv.Client, kv.doctor, kv.inv_name;
+04.09.2026 10:24:06: Данные получены.
+04.09.2026 10:24:06: Фомрирование Excel отчета...
+04.09.2026 10:24:17: Excel-файл сохранён: C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\bin\Debug\net10.0\Отчет по назначениям врачей 20260801 - 20260831.xlsx
+04.09.2026 10:24:17: Отправка отчета на почту.
+04.09.2026 10:24:17: Отправка файла C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\bin\Debug\net10.0\Отчет по назначениям врачей 20260801 - 20260831.xlsx на почту anton.petuhov@dgoi.ru
+04.09.2026 10:24:19: Следующий ежемесячный отчёт в 2026-10-01 09:10:00
+04.09.2026 10:35:21: Служба формирования отчетов запущена
+04.09.2026 10:35:21: Ежемесячный отчёт по назначениям врачей запланирован на 2026-09-04 10:37:00
+04.09.2026 10:37:00: Запуск ежемесячного отчёта по назначениям врачей в 04.09.2026 10:37:00
+04.09.2026 10:37:00: Период отчёта: с 01.08.2026 по 31.08.2026
+04.09.2026 10:37:00: Начало формирования отчета по назначениям врачей. Дата формирования: 04.09.2026 10:37:00
+04.09.2026 10:37:00: Период отчёта С: 01.08.2026 По: 31.08.2026
+04.09.2026 10:37:00: Получение данных из БД...
+04.09.2026 10:37:00: Получение данных по назначениям врачей
+04.09.2026 10:37:00: SELECT kv.ClientCode AS [Код отеделения], kv.Client AS [Отделение], kv.doctor AS [Назначивший врач], kv.RID, kv.FIO, MIN(kv.BiomaterialDate + CAST(kv.BiomaterialTime AS DATETIME)) AS [Дата и время биоматериала], kv.inv AS [Код исследования], kv.inv_name AS [Исследование], MIN(kv.RegistrationDate) AS [Дата взятия биоматериала] FROM KDLPROD..KDLReportView kv WHERE kv.ValidationDate >= @StartDate AND  kv.ValidationDate <= @EndDate AND kv.test_code NOT IN ('ГЕМ_КОМ') GROUP BY kv.ClientCode, kv.Client, kv.doctor, kv.RID, kv.FIO, kv.BiomaterialDate, kv.inv, kv.inv_name, kv.RegistrationDate ORDER BY kv.Client, kv.doctor, kv.inv_name;
+04.09.2026 10:37:04: Данные получены.
+04.09.2026 10:37:04: Фомрирование Excel отчета...
+04.09.2026 10:37:15: Excel-файл сохранён: C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\bin\Debug\net10.0\Отчет по назначениям врачей 01.08.2026 - 31.08.2026.xlsx
+04.09.2026 10:37:15: Отправка отчета на почту.
+04.09.2026 10:37:15: Отправка файла C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\bin\Debug\net10.0\Отчет по назначениям врачей 01.08.2026 - 31.08.2026.xlsx на почту anton.petuhov@dgoi.ru
+04.09.2026 10:37:17: Следующий ежемесячный отчёт в 2026-10-01 09:10:00
