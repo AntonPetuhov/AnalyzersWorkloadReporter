@@ -18,10 +18,18 @@
   },
   "DoctorsOrders": {
     "emailsTo": [
-      "anton.petuhov@dgoi.ru"
+      "anton.petuhov@dgoi.ru",
+      "anna.mininkova@dgoi.ru"
     ],
     "mail_subject": "Отчет по назначениям",
     "mail_body": "Отчет по назначениям врачей отделений"
+  },
+  "Myelogram": {
+    "emailsTo": [
+      "anton.petuhov@dgoi.ru"
+    ],
+    "mail_subject": "Отчет по миелограммам и цитохимии",
+    "mail_body": "Отчет по миелограммам и цитохимии"
   },
   "BoneMarrow_test": {
     "emailsTo": [

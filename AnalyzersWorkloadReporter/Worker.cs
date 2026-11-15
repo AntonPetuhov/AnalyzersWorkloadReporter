@@ -9,11 +9,13 @@ namespace AnalyzersWorkloadReporter
         private Timer weeklyTimer;
         private Timer dailyKMtimer;
         private Timer monthDocOrdersTimer;
+        private Timer monthMyelogramTimer;
 
         Reporter reporter; // отчетник по нагрузке
 
-        private readonly BoneMarrowReporter boneMarrowReporter; // отчетник по пунктатам
+        private readonly BoneMarrowReporter boneMarrowReporter;       // отчетник по пунктатам
         private readonly DoctorsOrdersReporter doctorsOrdersReporter; // отчетник контролю назначений врачей отделений
+        private readonly Myelogram30Form myelo30FormReporter;         // отчетник по миеолограммам и цитохиии
 
         // День недели и время для запуска отчёта по пунктатам КМ
         //private readonly DayOfWeek boneMarrowReportDay = DayOfWeek.Monday;
@@ -24,12 +26,17 @@ namespace AnalyzersWorkloadReporter
         private readonly TimeSpan boneMarrowReportTime = new TimeSpan(09, 10, 0);
         //private readonly TimeSpan boneMarrowReportTime = new TimeSpan(11, 47, 0);
 
+        // настройки ежемесячного отчета по миелограмме
+        private readonly int myeloReportDay = 1;
+        private readonly TimeSpan myeloReportTime = new TimeSpan(10, 00, 0);
+
         public Worker(Logger logger)
         {
             this.logger = logger;
             reporter = new Reporter();
             boneMarrowReporter = new BoneMarrowReporter(logger);
             doctorsOrdersReporter = new DoctorsOrdersReporter(logger);
+            myelo30FormReporter = new Myelogram30Form(logger);
         }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -42,6 +49,7 @@ namespace AnalyzersWorkloadReporter
             //-ScheduleWeeklyReport();      // еженедельный отчет (по кол-ву пунктатов КМ)
             ScheduleDailyKMReport();        // ежедневный отчет (по кол-ву пунктатов КМ)
             ScheduleMonthDocOrdersReport(); // ежемесячный (назначения врачей)
+            ScheduleMonthMyelogramReport(); // ежемесячный по миелограммам и цитохимии (30 форма)
 
             await Task.CompletedTask;
         }
@@ -199,6 +207,84 @@ namespace AnalyzersWorkloadReporter
         }
         #endregion
 
+        #region ежемесячный отчет по миелограммам
+        // Планирует первый запуск ежемесячного отчёта по миелограммам.
+        private void ScheduleMonthMyelogramReport()
+        {
+            var now = DateTime.Now;
+            var scheduledTime = GetNextMyelogramRun(now);
+            var timeUntilFirstRun = scheduledTime - now;
+
+            logger.Log($"Ежемесячный отчёт по миелограммам запланирован на {scheduledTime:yyyy-MM-dd HH:mm:ss}");
+
+            if (monthMyelogramTimer == null)
+            {
+                monthMyelogramTimer = new Timer(MonthMyelogramTimerCallback, null,
+                    timeUntilFirstRun, Timeout.InfiniteTimeSpan);
+            }
+            else
+            {
+                monthMyelogramTimer.Change(timeUntilFirstRun, Timeout.InfiniteTimeSpan);
+            }
+        }
+
+        // Возвращает ближайшую дату запуска отчёта по миелограммам относительно from.
+        // Если настроенный день (myeloReportDay) больше числа дней в месяце — берётся последний день.
+        private DateTime GetNextMyelogramRun(DateTime from)
+        {
+            int day = Math.Min(myeloReportDay, DateTime.DaysInMonth(from.Year, from.Month));
+            var scheduled = new DateTime(from.Year, from.Month, day,
+                myeloReportTime.Hours, myeloReportTime.Minutes, myeloReportTime.Seconds);
+
+            if (from >= scheduled)
+            {
+                var next = from.AddMonths(1);
+                day = Math.Min(myeloReportDay, DateTime.DaysInMonth(next.Year, next.Month));
+                scheduled = new DateTime(next.Year, next.Month, day,
+                    myeloReportTime.Hours, myeloReportTime.Minutes, myeloReportTime.Seconds);
+            }
+
+            return scheduled;
+        }
+
+        // Callback ежемесячного таймера по миелограммам.
+        private void MonthMyelogramTimerCallback(object state)
+        {
+            Task.Run(async () =>
+            {
+                try
+                {
+                    logger.Log($"Запуск ежемесячного отчёта по миелограммам в {DateTime.Now}");
+
+                    // Отчёт всегда за предыдущий месяц (1-е число – последний день, 23:59:59)
+                    var now = DateTime.Now;
+                    DateTime startDate = new DateTime(now.Year, now.Month, 1).AddMonths(-1);
+                    DateTime endDate = startDate.AddMonths(1).AddSeconds(-1);
+
+                    //DateTime startDate = new DateTime(2026, 7, 1);
+                    //DateTime endDate = new DateTime(2026, 7, 31, 23, 59, 59);
+                    endDate = endDate.Date;
+
+                    logger.Log($"Период отчёта: с {startDate:dd.MM.yyyy} по {endDate:dd.MM.yyyy}");
+                    await myelo30FormReporter.GenerateReportAsync(startDate, endDate);
+                }
+                catch (Exception ex)
+                {
+                    logger.Log($"Ошибка в ежемесячном отчёте по миелограммам: {ex}");
+                }
+                finally
+                {
+                    // Перепланируем следующий запуск
+                    var now = DateTime.Now;
+                    var nextScheduled = GetNextMyelogramRun(now);
+                    var nextDue = nextScheduled - now;
+                    logger.Log($"Следующий ежемесячный отчёт по миелограммам в {nextScheduled:yyyy-MM-dd HH:mm:ss}");
+                    monthMyelogramTimer.Change(nextDue, Timeout.InfiniteTimeSpan);
+                }
+            });
+        }
+        #endregion
+
         // еженедельный отчет
         private void ScheduleWeeklyReport()
         {
@@ -248,6 +334,7 @@ namespace AnalyzersWorkloadReporter
             dailyKMtimer?.Dispose();
             weeklyTimer?.Dispose();
             monthDocOrdersTimer?.Dispose();
+            monthMyelogramTimer?.Dispose();
             await base.StopAsync(cancellationToken);
         }
     }

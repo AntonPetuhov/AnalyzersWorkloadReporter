@@ -273,4 +273,4 @@ C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadR
 C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\obj\Release\net10.0\win-x64\ref\AnalyzersWorkloadReporter.dll
 C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\obj\Release\net10.0\win-x64\AnalyzersWorkloadReporter.sourcelink.json
 C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\bin\Release\net10.0\win-x64\mailsettings.json
-C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\bin\Release\net10.0\win-x64\mscordaccore_amd64_amd64_10.0.1026.32716.dll
+C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\bin\Release\net10.0\win-x64\mscordaccore_amd64_amd64_10.0.1226.42308.dll

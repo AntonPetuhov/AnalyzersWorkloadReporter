@@ -349,7 +349,7 @@ namespace AnalyzersWorkloadReporter
         {
             ExcelPackage.License.SetNonCommercialPersonal("FNKC");
 
-            logger.Log($"Фомрирование Excel отчета...");22510
+            logger.Log($"Фомрирование Excel отчета...");
 
             using (var package = new ExcelPackage())
             {

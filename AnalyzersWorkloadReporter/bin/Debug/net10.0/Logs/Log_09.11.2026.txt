@@ -1,0 +1,1517 @@
+09.11.2026 17:04:18: Служба формирования отчетов запущена
+09.11.2026 17:04:18: Ежемесячный отчёт по миелограммам запланирован на 2026-11-09 17:05:00
+09.11.2026 17:05:00: Запуск ежемесячного отчёта по миелограммам в 09.11.2026 17:05:00
+09.11.2026 17:05:00: Период отчёта: с 01.10.2026 по 31.10.2026
+09.11.2026 17:05:00: Начало формирования отчета по миелограммам. Дата формирования: 09.11.2026 17:05:00
+09.11.2026 17:05:00: Период отчёта С: 01.10.2026 По: 31.10.2026
+09.11.2026 17:05:00: Получение данных из БД...
+09.11.2026 17:05:00: Получение данных по миелограммам:
+09.11.2026 17:05:00:                SELECT 'Выдано заключений - описание' AS Название,
+                       COUNT(CASE WHEN r.Department =  17 THEN 1 END) AS Консультативное,
+                       COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS РП,
+                       COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS Стационар
+               FROM Request.Request r
+               WHERE EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = r.Request_ID AND dfr.Dyn_Field_Item IN (65, 66, 68, 102))
+                     AND EXISTS (SELECT 1 FROM Request.Request_Status rs 
+                                    WHERE rs.Request = r.Request_ID AND rs.Status = 7 
+                                    AND rs.Req_Status_Chg_Date >= @StartDate_
+                                    AND rs.Req_Status_Chg_Date < DATEADD(DAY, 1, @EndDate_))
+
+               UNION ALL
+
+               SELECT 'Выдано пунктатов - описание' AS Название,
+                      COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                      COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                      COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+               FROM Request.Sample s2
+               JOIN Request.Request r ON r.Request_ID = s2.Request            
+               WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs
+                                WHERE rs.Request = s2.Request AND rs.Status = 7
+                                AND rs.Req_Status_Chg_Date >= @StartDate_
+                                AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+               AND EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = s2.Request AND dfr.Dyn_Field_Item IN (65, 66, 68, 102))
+
+               UNION ALL
+
+               SELECT 'Выдано заключений - поиск' AS Название,
+                      COUNT(CASE WHEN r.Department =  17 THEN 1 END) AS Консультативное,
+                      COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS РП,
+                      COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS Стационар
+              FROM Request.Request r
+              WHERE EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = r.Request_ID AND dfr.Dyn_Field_Item IN (65, 67, 68, 101, 102, 103))
+              AND EXISTS (SELECT 1 FROM Request.Request_Status rs 
+                            WHERE rs.Request = r.Request_ID AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+
+              UNION ALL
+                
+              SELECT 'Выдано пунктатов - поиск' AS Название,
+                     COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                     COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                     COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+              FROM Request.Sample s2
+              JOIN Request.Request r ON r.Request_ID = s2.Request            
+              WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs 
+                                WHERE rs.Request = s2.Request AND rs.Status = 7
+                                AND rs.Req_Status_Chg_Date >= @StartDate_
+                                AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+              AND EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = s2.Request AND dfr.Dyn_Field_Item IN (65, 67, 68, 101, 102, 103))
+
+              UNION ALL
+
+              SELECT 'Выдано заключений - Заключения ОЛ' AS Название,
+                     COUNT(CASE WHEN r.Department =  17 THEN 1 END) AS Консультативное,
+                     COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS РП,
+                     COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS Стационар
+              FROM Request.Request r
+              WHERE EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr
+                                WHERE dfr.Request = r.Request_ID
+                                AND dfr.Dyn_Field_Item IN (70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99))
+              AND EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = r.Request_ID AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+
+             UNION ALL
+
+             SELECT 'Выдано пунктатов - Заключения ОЛ' AS Название,
+                    COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                    COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                    COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+             FROM Request.Sample s2 
+             JOIN Request.Request r ON r.Request_ID = s2.Request            
+             WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = s2.Request AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+            AND EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr
+                            WHERE dfr.Request = s2.Request
+                            AND dfr.Dyn_Field_Item IN (70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99))
+
+            UNION ALL
+
+            SELECT 'Выдано заключений - материал не диагностический' AS Название,
+                   COUNT(CASE WHEN r.Department =  17 THEN 1 END) AS Консультативное,
+                   COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS РП,
+                   COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS Стационар
+            FROM Request.Request r
+            WHERE EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = r.Request_ID AND dfr.Dyn_Field_Item IN (69))
+            AND EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = r.Request_ID AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+
+            UNION ALL
+
+            SELECT 'Выдано пунктатов - материал не диагностический' AS Название,
+                   COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                   COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                   COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+            FROM Request.Sample s2
+            JOIN Request.Request r ON r.Request_ID = s2.Request            
+            WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = s2.Request AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+            AND EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = s2.Request AND dfr.Dyn_Field_Item IN (69))
+
+           UNION ALL
+
+           SELECT 'Выдано пунктатов ВСЕГО' AS Название,
+                  COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                  COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                  COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+          FROM Request.Sample s2
+          JOIN Request.Request r ON r.Request_ID = s2.Request
+          WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = s2.Request AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_));
+
+09.11.2026 17:05:01: Данные получены.
+09.11.2026 17:05:01: Получение данных по цитохимии:
+09.11.2026 17:05:01:                 SELECT
+                    i.Investigation_Name AS Название,
+                    COUNT(CASE WHEN r.Department =  17 THEN ri.Investigation END) AS Консультативное,
+                    COUNT(CASE WHEN r.Department IN (29, 30, 31, 69761, 69762, 69763, 69764) THEN ri.Investigation END) AS РП,
+                    COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN ri.Investigation END) AS Стационар
+                FROM Request.Request_Investigation ri
+                JOIN Request.Request r ON r.Request_ID = ri.Request
+                JOIN Financing.Investigation i ON i.Investigation_ID = ri.Investigation
+                WHERE ri.Investigation IN (143, 144, 145, 146, 147)
+                AND EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = ri.Request AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_ AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_)) 
+                GROUP BY i.Investigation_Name
+                ORDER BY i.Investigation_Name  
+09.11.2026 17:05:01: Данные получены.
+09.11.2026 17:05:01: Фомрирование Excel отчета...
+09.11.2026 17:05:01: Отправка отчета на почту.
+09.11.2026 17:05:02: Отправка файла C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\bin\Debug\net10.0\Отчет_миелограммы_ЦХ_20261001_20261031.xlsx на почту anton.petuhov@dgoi.ru
+09.11.2026 17:05:02: Следующий ежемесячный отчёт по миелограммам в 2026-12-09 17:05:00
+09.11.2026 17:20:47: Служба формирования отчетов запущена
+09.11.2026 17:20:47: Ежемесячный отчёт по миелограммам запланирован на 2026-11-09 17:22:00
+09.11.2026 17:22:00: Запуск ежемесячного отчёта по миелограммам в 09.11.2026 17:22:00
+09.11.2026 17:22:00: Период отчёта: с 01.10.2026 по 31.10.2026
+09.11.2026 17:22:00: Начало формирования отчета по миелограммам. Дата формирования: 09.11.2026 17:22:00
+09.11.2026 17:22:00: Период отчёта С: 01.10.2026 По: 31.10.2026
+09.11.2026 17:22:00: Получение данных из БД...
+09.11.2026 17:22:00: Получение данных по миелограммам:
+09.11.2026 17:22:00:                SELECT 'Выдано заключений - описание' AS Название,
+                       COUNT(CASE WHEN r.Department =  17 THEN 1 END) AS Консультативное,
+                       COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS РП,
+                       COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS Стационар
+               FROM Request.Request r
+               WHERE EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = r.Request_ID AND dfr.Dyn_Field_Item IN (65, 66, 68, 102))
+                     AND EXISTS (SELECT 1 FROM Request.Request_Status rs 
+                                    WHERE rs.Request = r.Request_ID AND rs.Status = 7 
+                                    AND rs.Req_Status_Chg_Date >= @StartDate_
+                                    AND rs.Req_Status_Chg_Date < DATEADD(DAY, 1, @EndDate_))
+
+               UNION ALL
+
+               SELECT 'Выдано пунктатов - описание' AS Название,
+                      COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                      COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                      COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+               FROM Request.Sample s2
+               JOIN Request.Request r ON r.Request_ID = s2.Request            
+               WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs
+                                WHERE rs.Request = s2.Request AND rs.Status = 7
+                                AND rs.Req_Status_Chg_Date >= @StartDate_
+                                AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+               AND EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = s2.Request AND dfr.Dyn_Field_Item IN (65, 66, 68, 102))
+
+               UNION ALL
+
+               SELECT 'Выдано заключений - поиск' AS Название,
+                      COUNT(CASE WHEN r.Department =  17 THEN 1 END) AS Консультативное,
+                      COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS РП,
+                      COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS Стационар
+              FROM Request.Request r
+              WHERE EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = r.Request_ID AND dfr.Dyn_Field_Item IN (65, 67, 68, 101, 102, 103))
+              AND EXISTS (SELECT 1 FROM Request.Request_Status rs 
+                            WHERE rs.Request = r.Request_ID AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+
+              UNION ALL
+                
+              SELECT 'Выдано пунктатов - поиск' AS Название,
+                     COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                     COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                     COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+              FROM Request.Sample s2
+              JOIN Request.Request r ON r.Request_ID = s2.Request            
+              WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs 
+                                WHERE rs.Request = s2.Request AND rs.Status = 7
+                                AND rs.Req_Status_Chg_Date >= @StartDate_
+                                AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+              AND EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = s2.Request AND dfr.Dyn_Field_Item IN (65, 67, 68, 101, 102, 103))
+
+              UNION ALL
+
+              SELECT 'Выдано заключений - Заключения ОЛ' AS Название,
+                     COUNT(CASE WHEN r.Department =  17 THEN 1 END) AS Консультативное,
+                     COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS РП,
+                     COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS Стационар
+              FROM Request.Request r
+              WHERE EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr
+                                WHERE dfr.Request = r.Request_ID
+                                AND dfr.Dyn_Field_Item IN (70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99))
+              AND EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = r.Request_ID AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+
+             UNION ALL
+
+             SELECT 'Выдано пунктатов - Заключения ОЛ' AS Название,
+                    COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                    COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                    COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+             FROM Request.Sample s2 
+             JOIN Request.Request r ON r.Request_ID = s2.Request            
+             WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = s2.Request AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+            AND EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr
+                            WHERE dfr.Request = s2.Request
+                            AND dfr.Dyn_Field_Item IN (70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99))
+
+            UNION ALL
+
+            SELECT 'Выдано заключений - материал не диагностический' AS Название,
+                   COUNT(CASE WHEN r.Department =  17 THEN 1 END) AS Консультативное,
+                   COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS РП,
+                   COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS Стационар
+            FROM Request.Request r
+            WHERE EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = r.Request_ID AND dfr.Dyn_Field_Item IN (69))
+            AND EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = r.Request_ID AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+
+            UNION ALL
+
+            SELECT 'Выдано пунктатов - материал не диагностический' AS Название,
+                   COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                   COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                   COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+            FROM Request.Sample s2
+            JOIN Request.Request r ON r.Request_ID = s2.Request            
+            WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = s2.Request AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+            AND EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = s2.Request AND dfr.Dyn_Field_Item IN (69))
+
+           UNION ALL
+
+           SELECT 'Выдано пунктатов ВСЕГО' AS Название,
+                  COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                  COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                  COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+          FROM Request.Sample s2
+          JOIN Request.Request r ON r.Request_ID = s2.Request
+          WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = s2.Request AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_));
+
+09.11.2026 17:22:00: Данные получены.
+09.11.2026 17:22:00: Получение данных по цитохимии:
+09.11.2026 17:22:00:                 SELECT
+                    i.Investigation_Name AS Название,
+                    COUNT(CASE WHEN r.Department =  17 THEN ri.Investigation END) AS Консультативное,
+                    COUNT(CASE WHEN r.Department IN (29, 30, 31, 69761, 69762, 69763, 69764) THEN ri.Investigation END) AS РП,
+                    COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN ri.Investigation END) AS Стационар
+                FROM Request.Request_Investigation ri
+                JOIN Request.Request r ON r.Request_ID = ri.Request
+                JOIN Financing.Investigation i ON i.Investigation_ID = ri.Investigation
+                WHERE ri.Investigation IN (143, 144, 145, 146, 147)
+                AND EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = ri.Request AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_ AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_)) 
+                GROUP BY i.Investigation_Name
+                ORDER BY i.Investigation_Name  
+09.11.2026 17:22:00: Данные получены.
+09.11.2026 17:22:00: Фомрирование Excel отчета...
+09.11.2026 17:22:01: Отправка отчета на почту.
+09.11.2026 17:22:01: Отправка файла C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\bin\Debug\net10.0\Отчет_миелограммы_ЦХ_20261001_20261031.xlsx на почту anton.petuhov@dgoi.ru
+09.11.2026 17:22:02: Следующий ежемесячный отчёт по миелограммам в 2026-12-09 17:22:00
+09.11.2026 17:31:15: Служба формирования отчетов запущена
+09.11.2026 17:31:15: Ежемесячный отчёт по миелограммам запланирован на 2026-11-09 17:33:00
+09.11.2026 17:33:00: Запуск ежемесячного отчёта по миелограммам в 09.11.2026 17:33:00
+09.11.2026 17:33:00: Период отчёта: с 01.10.2026 по 31.10.2026
+09.11.2026 17:33:00: Начало формирования отчета по миелограммам. Дата формирования: 09.11.2026 17:33:00
+09.11.2026 17:33:00: Период отчёта С: 01.10.2026 По: 31.10.2026
+09.11.2026 17:33:00: Получение данных из БД...
+09.11.2026 17:33:00: Получение данных по миелограммам:
+09.11.2026 17:33:00:                SELECT 'Выдано заключений - описание' AS Название,
+                       COUNT(CASE WHEN r.Department =  17 THEN 1 END) AS Консультативное,
+                       COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS РП,
+                       COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS Стационар
+               FROM Request.Request r
+               WHERE EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = r.Request_ID AND dfr.Dyn_Field_Item IN (65, 66, 68, 102))
+                     AND EXISTS (SELECT 1 FROM Request.Request_Status rs 
+                                    WHERE rs.Request = r.Request_ID AND rs.Status = 7 
+                                    AND rs.Req_Status_Chg_Date >= @StartDate_
+                                    AND rs.Req_Status_Chg_Date < DATEADD(DAY, 1, @EndDate_))
+
+               UNION ALL
+
+               SELECT 'Выдано пунктатов - описание' AS Название,
+                      COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                      COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                      COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+               FROM Request.Sample s2
+               JOIN Request.Request r ON r.Request_ID = s2.Request            
+               WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs
+                                WHERE rs.Request = s2.Request AND rs.Status = 7
+                                AND rs.Req_Status_Chg_Date >= @StartDate_
+                                AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+               AND EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = s2.Request AND dfr.Dyn_Field_Item IN (65, 66, 68, 102))
+
+               UNION ALL
+
+               SELECT 'Выдано заключений - поиск' AS Название,
+                      COUNT(CASE WHEN r.Department =  17 THEN 1 END) AS Консультативное,
+                      COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS РП,
+                      COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS Стационар
+              FROM Request.Request r
+              WHERE EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = r.Request_ID AND dfr.Dyn_Field_Item IN (65, 67, 68, 101, 102, 103))
+              AND EXISTS (SELECT 1 FROM Request.Request_Status rs 
+                            WHERE rs.Request = r.Request_ID AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+
+              UNION ALL
+                
+              SELECT 'Выдано пунктатов - поиск' AS Название,
+                     COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                     COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                     COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+              FROM Request.Sample s2
+              JOIN Request.Request r ON r.Request_ID = s2.Request            
+              WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs 
+                                WHERE rs.Request = s2.Request AND rs.Status = 7
+                                AND rs.Req_Status_Chg_Date >= @StartDate_
+                                AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+              AND EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = s2.Request AND dfr.Dyn_Field_Item IN (65, 67, 68, 101, 102, 103))
+
+              UNION ALL
+
+              SELECT 'Выдано заключений - Заключения ОЛ' AS Название,
+                     COUNT(CASE WHEN r.Department =  17 THEN 1 END) AS Консультативное,
+                     COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS РП,
+                     COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS Стационар
+              FROM Request.Request r
+              WHERE EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr
+                                WHERE dfr.Request = r.Request_ID
+                                AND dfr.Dyn_Field_Item IN (70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99))
+              AND EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = r.Request_ID AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+
+             UNION ALL
+
+             SELECT 'Выдано пунктатов - Заключения ОЛ' AS Название,
+                    COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                    COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                    COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+             FROM Request.Sample s2 
+             JOIN Request.Request r ON r.Request_ID = s2.Request            
+             WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = s2.Request AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+            AND EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr
+                            WHERE dfr.Request = s2.Request
+                            AND dfr.Dyn_Field_Item IN (70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99))
+
+            UNION ALL
+
+            SELECT 'Выдано заключений - материал не диагностический' AS Название,
+                   COUNT(CASE WHEN r.Department =  17 THEN 1 END) AS Консультативное,
+                   COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS РП,
+                   COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS Стационар
+            FROM Request.Request r
+            WHERE EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = r.Request_ID AND dfr.Dyn_Field_Item IN (69))
+            AND EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = r.Request_ID AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+
+            UNION ALL
+
+            SELECT 'Выдано пунктатов - материал не диагностический' AS Название,
+                   COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                   COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                   COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+            FROM Request.Sample s2
+            JOIN Request.Request r ON r.Request_ID = s2.Request            
+            WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = s2.Request AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+            AND EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = s2.Request AND dfr.Dyn_Field_Item IN (69))
+
+           UNION ALL
+
+           SELECT 'Выдано пунктатов ВСЕГО' AS Название,
+                  COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                  COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                  COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+          FROM Request.Sample s2
+          JOIN Request.Request r ON r.Request_ID = s2.Request
+          WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = s2.Request AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_));
+
+09.11.2026 17:33:00: Данные получены.
+09.11.2026 17:33:00: Получение данных по цитохимии:
+09.11.2026 17:33:00:                 SELECT
+                    i.Investigation_Name AS Название,
+                    COUNT(CASE WHEN r.Department =  17 THEN ri.Investigation END) AS Консультативное,
+                    COUNT(CASE WHEN r.Department IN (29, 30, 31, 69761, 69762, 69763, 69764) THEN ri.Investigation END) AS РП,
+                    COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN ri.Investigation END) AS Стационар
+                FROM Request.Request_Investigation ri
+                JOIN Request.Request r ON r.Request_ID = ri.Request
+                JOIN Financing.Investigation i ON i.Investigation_ID = ri.Investigation
+                WHERE ri.Investigation IN (143, 144, 145, 146, 147)
+                AND EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = ri.Request AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_ AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_)) 
+                GROUP BY i.Investigation_Name
+                ORDER BY i.Investigation_Name  
+09.11.2026 17:33:00: Данные получены.
+09.11.2026 17:33:00: Фомрирование Excel отчета...
+09.11.2026 17:33:01: Отправка отчета на почту.
+09.11.2026 17:33:01: Отправка файла C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\bin\Debug\net10.0\Отчет_миелограммы_ЦХ_20261001_20261031.xlsx на почту anton.petuhov@dgoi.ru
+09.11.2026 17:33:02: Следующий ежемесячный отчёт по миелограммам в 2026-12-09 17:33:00
+09.11.2026 17:34:32: Служба формирования отчетов запущена
+09.11.2026 17:34:32: Ежемесячный отчёт по миелограммам запланирован на 2026-11-09 17:35:00
+09.11.2026 17:35:00: Запуск ежемесячного отчёта по миелограммам в 09.11.2026 17:35:00
+09.11.2026 17:35:00: Период отчёта: с 01.07.2026 по 31.07.2026
+09.11.2026 17:35:00: Начало формирования отчета по миелограммам. Дата формирования: 09.11.2026 17:35:00
+09.11.2026 17:35:00: Период отчёта С: 01.07.2026 По: 31.07.2026
+09.11.2026 17:35:00: Получение данных из БД...
+09.11.2026 17:35:00: Получение данных по миелограммам:
+09.11.2026 17:35:00:                SELECT 'Выдано заключений - описание' AS Название,
+                       COUNT(CASE WHEN r.Department =  17 THEN 1 END) AS Консультативное,
+                       COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS РП,
+                       COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS Стационар
+               FROM Request.Request r
+               WHERE EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = r.Request_ID AND dfr.Dyn_Field_Item IN (65, 66, 68, 102))
+                     AND EXISTS (SELECT 1 FROM Request.Request_Status rs 
+                                    WHERE rs.Request = r.Request_ID AND rs.Status = 7 
+                                    AND rs.Req_Status_Chg_Date >= @StartDate_
+                                    AND rs.Req_Status_Chg_Date < DATEADD(DAY, 1, @EndDate_))
+
+               UNION ALL
+
+               SELECT 'Выдано пунктатов - описание' AS Название,
+                      COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                      COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                      COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+               FROM Request.Sample s2
+               JOIN Request.Request r ON r.Request_ID = s2.Request            
+               WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs
+                                WHERE rs.Request = s2.Request AND rs.Status = 7
+                                AND rs.Req_Status_Chg_Date >= @StartDate_
+                                AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+               AND EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = s2.Request AND dfr.Dyn_Field_Item IN (65, 66, 68, 102))
+
+               UNION ALL
+
+               SELECT 'Выдано заключений - поиск' AS Название,
+                      COUNT(CASE WHEN r.Department =  17 THEN 1 END) AS Консультативное,
+                      COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS РП,
+                      COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS Стационар
+              FROM Request.Request r
+              WHERE EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = r.Request_ID AND dfr.Dyn_Field_Item IN (65, 67, 68, 101, 102, 103))
+              AND EXISTS (SELECT 1 FROM Request.Request_Status rs 
+                            WHERE rs.Request = r.Request_ID AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+
+              UNION ALL
+                
+              SELECT 'Выдано пунктатов - поиск' AS Название,
+                     COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                     COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                     COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+              FROM Request.Sample s2
+              JOIN Request.Request r ON r.Request_ID = s2.Request            
+              WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs 
+                                WHERE rs.Request = s2.Request AND rs.Status = 7
+                                AND rs.Req_Status_Chg_Date >= @StartDate_
+                                AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+              AND EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = s2.Request AND dfr.Dyn_Field_Item IN (65, 67, 68, 101, 102, 103))
+
+              UNION ALL
+
+              SELECT 'Выдано заключений - Заключения ОЛ' AS Название,
+                     COUNT(CASE WHEN r.Department =  17 THEN 1 END) AS Консультативное,
+                     COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS РП,
+                     COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS Стационар
+              FROM Request.Request r
+              WHERE EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr
+                                WHERE dfr.Request = r.Request_ID
+                                AND dfr.Dyn_Field_Item IN (70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99))
+              AND EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = r.Request_ID AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+
+             UNION ALL
+
+             SELECT 'Выдано пунктатов - Заключения ОЛ' AS Название,
+                    COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                    COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                    COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+             FROM Request.Sample s2 
+             JOIN Request.Request r ON r.Request_ID = s2.Request            
+             WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = s2.Request AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+            AND EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr
+                            WHERE dfr.Request = s2.Request
+                            AND dfr.Dyn_Field_Item IN (70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99))
+
+            UNION ALL
+
+            SELECT 'Выдано заключений - материал не диагностический' AS Название,
+                   COUNT(CASE WHEN r.Department =  17 THEN 1 END) AS Консультативное,
+                   COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS РП,
+                   COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS Стационар
+            FROM Request.Request r
+            WHERE EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = r.Request_ID AND dfr.Dyn_Field_Item IN (69))
+            AND EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = r.Request_ID AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+
+            UNION ALL
+
+            SELECT 'Выдано пунктатов - материал не диагностический' AS Название,
+                   COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                   COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                   COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+            FROM Request.Sample s2
+            JOIN Request.Request r ON r.Request_ID = s2.Request            
+            WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = s2.Request AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+            AND EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = s2.Request AND dfr.Dyn_Field_Item IN (69))
+
+           UNION ALL
+
+           SELECT 'Выдано пунктатов ВСЕГО' AS Название,
+                  COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                  COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                  COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+          FROM Request.Sample s2
+          JOIN Request.Request r ON r.Request_ID = s2.Request
+          WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = s2.Request AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_));
+
+09.11.2026 17:35:00: Данные получены.
+09.11.2026 17:35:00: Получение данных по цитохимии:
+09.11.2026 17:35:00:                 SELECT
+                    i.Investigation_Name AS Название,
+                    COUNT(CASE WHEN r.Department =  17 THEN ri.Investigation END) AS Консультативное,
+                    COUNT(CASE WHEN r.Department IN (29, 30, 31, 69761, 69762, 69763, 69764) THEN ri.Investigation END) AS РП,
+                    COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN ri.Investigation END) AS Стационар
+                FROM Request.Request_Investigation ri
+                JOIN Request.Request r ON r.Request_ID = ri.Request
+                JOIN Financing.Investigation i ON i.Investigation_ID = ri.Investigation
+                WHERE ri.Investigation IN (143, 144, 145, 146, 147)
+                AND EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = ri.Request AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_ AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_)) 
+                GROUP BY i.Investigation_Name
+                ORDER BY i.Investigation_Name  
+09.11.2026 17:35:00: Нет данных по цитохимии для формирования отчёта.
+09.11.2026 17:35:00: Следующий ежемесячный отчёт по миелограммам в 2026-12-09 17:35:00
+09.11.2026 17:38:10: Служба формирования отчетов запущена
+09.11.2026 17:38:10: Ежемесячный отчёт по миелограммам запланирован на 2026-11-09 17:39:00
+09.11.2026 17:39:00: Запуск ежемесячного отчёта по миелограммам в 09.11.2026 17:39:00
+09.11.2026 17:39:00: Период отчёта: с 01.07.2026 по 31.07.2026
+09.11.2026 17:39:00: Начало формирования отчета по миелограммам. Дата формирования: 09.11.2026 17:39:00
+09.11.2026 17:39:00: Период отчёта С: 01.07.2026 По: 31.07.2026
+09.11.2026 17:39:00: Получение данных из БД...
+09.11.2026 17:39:00: Получение данных по миелограммам:
+09.11.2026 17:39:00:                SELECT 'Выдано заключений - описание' AS Название,
+                       COUNT(CASE WHEN r.Department =  17 THEN 1 END) AS Консультативное,
+                       COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS РП,
+                       COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS Стационар
+               FROM Request.Request r
+               WHERE EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = r.Request_ID AND dfr.Dyn_Field_Item IN (65, 66, 68, 102))
+                     AND EXISTS (SELECT 1 FROM Request.Request_Status rs 
+                                    WHERE rs.Request = r.Request_ID AND rs.Status = 7 
+                                    AND rs.Req_Status_Chg_Date >= @StartDate_
+                                    AND rs.Req_Status_Chg_Date < DATEADD(DAY, 1, @EndDate_))
+
+               UNION ALL
+
+               SELECT 'Выдано пунктатов - описание' AS Название,
+                      COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                      COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                      COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+               FROM Request.Sample s2
+               JOIN Request.Request r ON r.Request_ID = s2.Request            
+               WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs
+                                WHERE rs.Request = s2.Request AND rs.Status = 7
+                                AND rs.Req_Status_Chg_Date >= @StartDate_
+                                AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+               AND EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = s2.Request AND dfr.Dyn_Field_Item IN (65, 66, 68, 102))
+
+               UNION ALL
+
+               SELECT 'Выдано заключений - поиск' AS Название,
+                      COUNT(CASE WHEN r.Department =  17 THEN 1 END) AS Консультативное,
+                      COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS РП,
+                      COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS Стационар
+              FROM Request.Request r
+              WHERE EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = r.Request_ID AND dfr.Dyn_Field_Item IN (65, 67, 68, 101, 102, 103))
+              AND EXISTS (SELECT 1 FROM Request.Request_Status rs 
+                            WHERE rs.Request = r.Request_ID AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+
+              UNION ALL
+                
+              SELECT 'Выдано пунктатов - поиск' AS Название,
+                     COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                     COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                     COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+              FROM Request.Sample s2
+              JOIN Request.Request r ON r.Request_ID = s2.Request            
+              WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs 
+                                WHERE rs.Request = s2.Request AND rs.Status = 7
+                                AND rs.Req_Status_Chg_Date >= @StartDate_
+                                AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+              AND EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = s2.Request AND dfr.Dyn_Field_Item IN (65, 67, 68, 101, 102, 103))
+
+              UNION ALL
+
+              SELECT 'Выдано заключений - Заключения ОЛ' AS Название,
+                     COUNT(CASE WHEN r.Department =  17 THEN 1 END) AS Консультативное,
+                     COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS РП,
+                     COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS Стационар
+              FROM Request.Request r
+              WHERE EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr
+                                WHERE dfr.Request = r.Request_ID
+                                AND dfr.Dyn_Field_Item IN (70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99))
+              AND EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = r.Request_ID AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+
+             UNION ALL
+
+             SELECT 'Выдано пунктатов - Заключения ОЛ' AS Название,
+                    COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                    COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                    COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+             FROM Request.Sample s2 
+             JOIN Request.Request r ON r.Request_ID = s2.Request            
+             WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = s2.Request AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+            AND EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr
+                            WHERE dfr.Request = s2.Request
+                            AND dfr.Dyn_Field_Item IN (70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99))
+
+            UNION ALL
+
+            SELECT 'Выдано заключений - материал не диагностический' AS Название,
+                   COUNT(CASE WHEN r.Department =  17 THEN 1 END) AS Консультативное,
+                   COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS РП,
+                   COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS Стационар
+            FROM Request.Request r
+            WHERE EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = r.Request_ID AND dfr.Dyn_Field_Item IN (69))
+            AND EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = r.Request_ID AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+
+            UNION ALL
+
+            SELECT 'Выдано пунктатов - материал не диагностический' AS Название,
+                   COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                   COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                   COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+            FROM Request.Sample s2
+            JOIN Request.Request r ON r.Request_ID = s2.Request            
+            WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = s2.Request AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+            AND EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = s2.Request AND dfr.Dyn_Field_Item IN (69))
+
+           UNION ALL
+
+           SELECT 'Выдано пунктатов ВСЕГО' AS Название,
+                  COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                  COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                  COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+          FROM Request.Sample s2
+          JOIN Request.Request r ON r.Request_ID = s2.Request
+          WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = s2.Request AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_));
+
+09.11.2026 17:39:00: Данные получены.
+09.11.2026 17:39:00: Получение данных по цитохимии:
+09.11.2026 17:39:00:                 SELECT
+                    i.Investigation_Name AS Название,
+                    COUNT(CASE WHEN r.Department =  17 THEN ri.Investigation END) AS Консультативное,
+                    COUNT(CASE WHEN r.Department IN (29, 30, 31, 69761, 69762, 69763, 69764) THEN ri.Investigation END) AS РП,
+                    COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN ri.Investigation END) AS Стационар
+                FROM Request.Request_Investigation ri
+                JOIN Request.Request r ON r.Request_ID = ri.Request
+                JOIN Financing.Investigation i ON i.Investigation_ID = ri.Investigation
+                WHERE ri.Investigation IN (143, 144, 145, 146, 147)
+                AND EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = ri.Request AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_ AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_)) 
+                GROUP BY i.Investigation_Name
+                ORDER BY i.Investigation_Name  
+09.11.2026 17:39:00: Нет данных по цитохимии для формирования отчёта.
+09.11.2026 17:39:00: Фомрирование Excel отчета...
+09.11.2026 17:39:01: Отправка отчета на почту.
+09.11.2026 17:39:01: Отправка файла C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\bin\Debug\net10.0\Отчет_миелограммы_ЦХ_20260701_20260731.xlsx на почту anton.petuhov@dgoi.ru
+09.11.2026 17:39:02: Следующий ежемесячный отчёт по миелограммам в 2026-12-09 17:39:00
+09.11.2026 17:44:44: Служба формирования отчетов запущена
+09.11.2026 17:44:44: Ежемесячный отчёт по миелограммам запланирован на 2026-11-09 17:45:00
+09.11.2026 17:45:00: Запуск ежемесячного отчёта по миелограммам в 09.11.2026 17:45:00
+09.11.2026 17:45:00: Период отчёта: с 01.08.2026 по 31.08.2026
+09.11.2026 17:45:00: Начало формирования отчета по миелограммам. Дата формирования: 09.11.2026 17:45:00
+09.11.2026 17:45:00: Период отчёта С: 01.08.2026 По: 31.08.2026
+09.11.2026 17:45:00: Получение данных из БД...
+09.11.2026 17:45:00: Получение данных по миелограммам:
+09.11.2026 17:45:00:                SELECT 'Выдано заключений - описание' AS Название,
+                       COUNT(CASE WHEN r.Department =  17 THEN 1 END) AS Консультативное,
+                       COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS РП,
+                       COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS Стационар
+               FROM Request.Request r
+               WHERE EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = r.Request_ID AND dfr.Dyn_Field_Item IN (65, 66, 68, 102))
+                     AND EXISTS (SELECT 1 FROM Request.Request_Status rs 
+                                    WHERE rs.Request = r.Request_ID AND rs.Status = 7 
+                                    AND rs.Req_Status_Chg_Date >= @StartDate_
+                                    AND rs.Req_Status_Chg_Date < DATEADD(DAY, 1, @EndDate_))
+
+               UNION ALL
+
+               SELECT 'Выдано пунктатов - описание' AS Название,
+                      COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                      COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                      COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+               FROM Request.Sample s2
+               JOIN Request.Request r ON r.Request_ID = s2.Request            
+               WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs
+                                WHERE rs.Request = s2.Request AND rs.Status = 7
+                                AND rs.Req_Status_Chg_Date >= @StartDate_
+                                AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+               AND EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = s2.Request AND dfr.Dyn_Field_Item IN (65, 66, 68, 102))
+
+               UNION ALL
+
+               SELECT 'Выдано заключений - поиск' AS Название,
+                      COUNT(CASE WHEN r.Department =  17 THEN 1 END) AS Консультативное,
+                      COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS РП,
+                      COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS Стационар
+              FROM Request.Request r
+              WHERE EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = r.Request_ID AND dfr.Dyn_Field_Item IN (65, 67, 68, 101, 102, 103))
+              AND EXISTS (SELECT 1 FROM Request.Request_Status rs 
+                            WHERE rs.Request = r.Request_ID AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+
+              UNION ALL
+                
+              SELECT 'Выдано пунктатов - поиск' AS Название,
+                     COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                     COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                     COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+              FROM Request.Sample s2
+              JOIN Request.Request r ON r.Request_ID = s2.Request            
+              WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs 
+                                WHERE rs.Request = s2.Request AND rs.Status = 7
+                                AND rs.Req_Status_Chg_Date >= @StartDate_
+                                AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+              AND EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = s2.Request AND dfr.Dyn_Field_Item IN (65, 67, 68, 101, 102, 103))
+
+              UNION ALL
+
+              SELECT 'Выдано заключений - Заключения ОЛ' AS Название,
+                     COUNT(CASE WHEN r.Department =  17 THEN 1 END) AS Консультативное,
+                     COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS РП,
+                     COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS Стационар
+              FROM Request.Request r
+              WHERE EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr
+                                WHERE dfr.Request = r.Request_ID
+                                AND dfr.Dyn_Field_Item IN (70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99))
+              AND EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = r.Request_ID AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+
+             UNION ALL
+
+             SELECT 'Выдано пунктатов - Заключения ОЛ' AS Название,
+                    COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                    COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                    COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+             FROM Request.Sample s2 
+             JOIN Request.Request r ON r.Request_ID = s2.Request            
+             WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = s2.Request AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+            AND EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr
+                            WHERE dfr.Request = s2.Request
+                            AND dfr.Dyn_Field_Item IN (70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99))
+
+            UNION ALL
+
+            SELECT 'Выдано заключений - материал не диагностический' AS Название,
+                   COUNT(CASE WHEN r.Department =  17 THEN 1 END) AS Консультативное,
+                   COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS РП,
+                   COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS Стационар
+            FROM Request.Request r
+            WHERE EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = r.Request_ID AND dfr.Dyn_Field_Item IN (69))
+            AND EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = r.Request_ID AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+
+            UNION ALL
+
+            SELECT 'Выдано пунктатов - материал не диагностический' AS Название,
+                   COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                   COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                   COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+            FROM Request.Sample s2
+            JOIN Request.Request r ON r.Request_ID = s2.Request            
+            WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = s2.Request AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+            AND EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = s2.Request AND dfr.Dyn_Field_Item IN (69))
+
+           UNION ALL
+
+           SELECT 'Выдано пунктатов ВСЕГО' AS Название,
+                  COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                  COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                  COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+          FROM Request.Sample s2
+          JOIN Request.Request r ON r.Request_ID = s2.Request
+          WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = s2.Request AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_));
+
+09.11.2026 17:45:00: Данные получены.
+09.11.2026 17:45:00: Получение данных по цитохимии:
+09.11.2026 17:45:00:                 SELECT
+                    i.Investigation_Name AS Название,
+                    COUNT(CASE WHEN r.Department =  17 THEN ri.Investigation END) AS Консультативное,
+                    COUNT(CASE WHEN r.Department IN (29, 30, 31, 69761, 69762, 69763, 69764) THEN ri.Investigation END) AS РП,
+                    COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN ri.Investigation END) AS Стационар
+                FROM Request.Request_Investigation ri
+                JOIN Request.Request r ON r.Request_ID = ri.Request
+                JOIN Financing.Investigation i ON i.Investigation_ID = ri.Investigation
+                WHERE ri.Investigation IN (143, 144, 145, 146, 147)
+                AND EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = ri.Request AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_ AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_)) 
+                GROUP BY i.Investigation_Name
+                ORDER BY i.Investigation_Name  
+09.11.2026 17:45:00: Нет данных по цитохимии для формирования отчёта.
+09.11.2026 17:45:00: Фомрирование Excel отчета...
+09.11.2026 17:45:01: Отправка отчета на почту.
+09.11.2026 17:45:01: Отправка файла C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\bin\Debug\net10.0\Отчет_миелограммы_ЦХ_20260801_20260831.xlsx на почту anton.petuhov@dgoi.ru
+09.11.2026 17:45:02: Следующий ежемесячный отчёт по миелограммам в 2026-12-09 17:45:00
+09.11.2026 17:46:32: Служба формирования отчетов запущена
+09.11.2026 17:46:32: Ежемесячный отчёт по миелограммам запланирован на 2026-11-09 17:47:00
+09.11.2026 17:47:00: Запуск ежемесячного отчёта по миелограммам в 09.11.2026 17:47:00
+09.11.2026 17:47:00: Период отчёта: с 01.09.2026 по 30.09.2026
+09.11.2026 17:47:00: Начало формирования отчета по миелограммам. Дата формирования: 09.11.2026 17:47:00
+09.11.2026 17:47:00: Период отчёта С: 01.09.2026 По: 30.09.2026
+09.11.2026 17:47:00: Получение данных из БД...
+09.11.2026 17:47:00: Получение данных по миелограммам:
+09.11.2026 17:47:00:                SELECT 'Выдано заключений - описание' AS Название,
+                       COUNT(CASE WHEN r.Department =  17 THEN 1 END) AS Консультативное,
+                       COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS РП,
+                       COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS Стационар
+               FROM Request.Request r
+               WHERE EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = r.Request_ID AND dfr.Dyn_Field_Item IN (65, 66, 68, 102))
+                     AND EXISTS (SELECT 1 FROM Request.Request_Status rs 
+                                    WHERE rs.Request = r.Request_ID AND rs.Status = 7 
+                                    AND rs.Req_Status_Chg_Date >= @StartDate_
+                                    AND rs.Req_Status_Chg_Date < DATEADD(DAY, 1, @EndDate_))
+
+               UNION ALL
+
+               SELECT 'Выдано пунктатов - описание' AS Название,
+                      COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                      COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                      COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+               FROM Request.Sample s2
+               JOIN Request.Request r ON r.Request_ID = s2.Request            
+               WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs
+                                WHERE rs.Request = s2.Request AND rs.Status = 7
+                                AND rs.Req_Status_Chg_Date >= @StartDate_
+                                AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+               AND EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = s2.Request AND dfr.Dyn_Field_Item IN (65, 66, 68, 102))
+
+               UNION ALL
+
+               SELECT 'Выдано заключений - поиск' AS Название,
+                      COUNT(CASE WHEN r.Department =  17 THEN 1 END) AS Консультативное,
+                      COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS РП,
+                      COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS Стационар
+              FROM Request.Request r
+              WHERE EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = r.Request_ID AND dfr.Dyn_Field_Item IN (65, 67, 68, 101, 102, 103))
+              AND EXISTS (SELECT 1 FROM Request.Request_Status rs 
+                            WHERE rs.Request = r.Request_ID AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+
+              UNION ALL
+                
+              SELECT 'Выдано пунктатов - поиск' AS Название,
+                     COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                     COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                     COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+              FROM Request.Sample s2
+              JOIN Request.Request r ON r.Request_ID = s2.Request            
+              WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs 
+                                WHERE rs.Request = s2.Request AND rs.Status = 7
+                                AND rs.Req_Status_Chg_Date >= @StartDate_
+                                AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+              AND EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = s2.Request AND dfr.Dyn_Field_Item IN (65, 67, 68, 101, 102, 103))
+
+              UNION ALL
+
+              SELECT 'Выдано заключений - Заключения ОЛ' AS Название,
+                     COUNT(CASE WHEN r.Department =  17 THEN 1 END) AS Консультативное,
+                     COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS РП,
+                     COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS Стационар
+              FROM Request.Request r
+              WHERE EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr
+                                WHERE dfr.Request = r.Request_ID
+                                AND dfr.Dyn_Field_Item IN (70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99))
+              AND EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = r.Request_ID AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+
+             UNION ALL
+
+             SELECT 'Выдано пунктатов - Заключения ОЛ' AS Название,
+                    COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                    COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                    COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+             FROM Request.Sample s2 
+             JOIN Request.Request r ON r.Request_ID = s2.Request            
+             WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = s2.Request AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+            AND EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr
+                            WHERE dfr.Request = s2.Request
+                            AND dfr.Dyn_Field_Item IN (70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99))
+
+            UNION ALL
+
+            SELECT 'Выдано заключений - материал не диагностический' AS Название,
+                   COUNT(CASE WHEN r.Department =  17 THEN 1 END) AS Консультативное,
+                   COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS РП,
+                   COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS Стационар
+            FROM Request.Request r
+            WHERE EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = r.Request_ID AND dfr.Dyn_Field_Item IN (69))
+            AND EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = r.Request_ID AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+
+            UNION ALL
+
+            SELECT 'Выдано пунктатов - материал не диагностический' AS Название,
+                   COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                   COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                   COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+            FROM Request.Sample s2
+            JOIN Request.Request r ON r.Request_ID = s2.Request            
+            WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = s2.Request AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+            AND EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = s2.Request AND dfr.Dyn_Field_Item IN (69))
+
+           UNION ALL
+
+           SELECT 'Выдано пунктатов ВСЕГО' AS Название,
+                  COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                  COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                  COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+          FROM Request.Sample s2
+          JOIN Request.Request r ON r.Request_ID = s2.Request
+          WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = s2.Request AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_));
+
+09.11.2026 17:47:00: Данные получены.
+09.11.2026 17:47:00: Получение данных по цитохимии:
+09.11.2026 17:47:00:                 SELECT
+                    i.Investigation_Name AS Название,
+                    COUNT(CASE WHEN r.Department =  17 THEN ri.Investigation END) AS Консультативное,
+                    COUNT(CASE WHEN r.Department IN (29, 30, 31, 69761, 69762, 69763, 69764) THEN ri.Investigation END) AS РП,
+                    COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN ri.Investigation END) AS Стационар
+                FROM Request.Request_Investigation ri
+                JOIN Request.Request r ON r.Request_ID = ri.Request
+                JOIN Financing.Investigation i ON i.Investigation_ID = ri.Investigation
+                WHERE ri.Investigation IN (143, 144, 145, 146, 147)
+                AND EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = ri.Request AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_ AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_)) 
+                GROUP BY i.Investigation_Name
+                ORDER BY i.Investigation_Name  
+09.11.2026 17:47:00: Данные получены.
+09.11.2026 17:47:00: Фомрирование Excel отчета...
+09.11.2026 17:47:01: Отправка отчета на почту.
+09.11.2026 17:47:01: Отправка файла C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\bin\Debug\net10.0\Отчет_миелограммы_ЦХ_20260901_20260930.xlsx на почту anton.petuhov@dgoi.ru
+09.11.2026 17:47:02: Следующий ежемесячный отчёт по миелограммам в 2026-12-09 17:47:00
+09.11.2026 17:57:51: Служба формирования отчетов запущена
+09.11.2026 17:57:51: Ежемесячный отчёт по миелограммам запланирован на 2026-11-09 17:58:00
+09.11.2026 17:58:00: Запуск ежемесячного отчёта по миелограммам в 09.11.2026 17:58:00
+09.11.2026 17:58:00: Период отчёта: с 01.09.2026 по 30.09.2026
+09.11.2026 17:58:00: Начало формирования отчета по миелограммам. Дата формирования: 09.11.2026 17:58:00
+09.11.2026 17:58:00: Период отчёта С: 01.09.2026 По: 30.09.2026
+09.11.2026 17:58:00: Получение данных из БД...
+09.11.2026 17:58:00: Получение данных по миелограммам:
+09.11.2026 17:58:00:                SELECT 'Выдано заключений - описание' AS Название,
+                       COUNT(CASE WHEN r.Department =  17 THEN 1 END) AS Консультативное,
+                       COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS РП,
+                       COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS Стационар
+               FROM Request.Request r
+               WHERE EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = r.Request_ID AND dfr.Dyn_Field_Item IN (65, 66, 68, 102))
+                     AND EXISTS (SELECT 1 FROM Request.Request_Status rs 
+                                    WHERE rs.Request = r.Request_ID AND rs.Status = 7 
+                                    AND rs.Req_Status_Chg_Date >= @StartDate_
+                                    AND rs.Req_Status_Chg_Date < DATEADD(DAY, 1, @EndDate_))
+
+               UNION ALL
+
+               SELECT 'Выдано пунктатов - описание' AS Название,
+                      COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                      COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                      COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+               FROM Request.Sample s2
+               JOIN Request.Request r ON r.Request_ID = s2.Request            
+               WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs
+                                WHERE rs.Request = s2.Request AND rs.Status = 7
+                                AND rs.Req_Status_Chg_Date >= @StartDate_
+                                AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+               AND EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = s2.Request AND dfr.Dyn_Field_Item IN (65, 66, 68, 102))
+
+               UNION ALL
+
+               SELECT 'Выдано заключений - поиск' AS Название,
+                      COUNT(CASE WHEN r.Department =  17 THEN 1 END) AS Консультативное,
+                      COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS РП,
+                      COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS Стационар
+              FROM Request.Request r
+              WHERE EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = r.Request_ID AND dfr.Dyn_Field_Item IN (65, 67, 68, 101, 102, 103))
+              AND EXISTS (SELECT 1 FROM Request.Request_Status rs 
+                            WHERE rs.Request = r.Request_ID AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+
+              UNION ALL
+                
+              SELECT 'Выдано пунктатов - поиск' AS Название,
+                     COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                     COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                     COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+              FROM Request.Sample s2
+              JOIN Request.Request r ON r.Request_ID = s2.Request            
+              WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs 
+                                WHERE rs.Request = s2.Request AND rs.Status = 7
+                                AND rs.Req_Status_Chg_Date >= @StartDate_
+                                AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+              AND EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = s2.Request AND dfr.Dyn_Field_Item IN (65, 67, 68, 101, 102, 103))
+
+              UNION ALL
+
+              SELECT 'Выдано заключений - Заключения ОЛ' AS Название,
+                     COUNT(CASE WHEN r.Department =  17 THEN 1 END) AS Консультативное,
+                     COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS РП,
+                     COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS Стационар
+              FROM Request.Request r
+              WHERE EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr
+                                WHERE dfr.Request = r.Request_ID
+                                AND dfr.Dyn_Field_Item IN (70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99))
+              AND EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = r.Request_ID AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+
+             UNION ALL
+
+             SELECT 'Выдано пунктатов - Заключения ОЛ' AS Название,
+                    COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                    COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                    COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+             FROM Request.Sample s2 
+             JOIN Request.Request r ON r.Request_ID = s2.Request            
+             WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = s2.Request AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+            AND EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr
+                            WHERE dfr.Request = s2.Request
+                            AND dfr.Dyn_Field_Item IN (70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99))
+
+            UNION ALL
+
+            SELECT 'Выдано заключений - материал не диагностический' AS Название,
+                   COUNT(CASE WHEN r.Department =  17 THEN 1 END) AS Консультативное,
+                   COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS РП,
+                   COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS Стационар
+            FROM Request.Request r
+            WHERE EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = r.Request_ID AND dfr.Dyn_Field_Item IN (69))
+            AND EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = r.Request_ID AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+
+            UNION ALL
+
+            SELECT 'Выдано пунктатов - материал не диагностический' AS Название,
+                   COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                   COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                   COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+            FROM Request.Sample s2
+            JOIN Request.Request r ON r.Request_ID = s2.Request            
+            WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = s2.Request AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+            AND EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = s2.Request AND dfr.Dyn_Field_Item IN (69))
+
+           UNION ALL
+
+           SELECT 'Выдано пунктатов ВСЕГО' AS Название,
+                  COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                  COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                  COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+          FROM Request.Sample s2
+          JOIN Request.Request r ON r.Request_ID = s2.Request
+          WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = s2.Request AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_));
+
+09.11.2026 17:58:00: Данные получены.
+09.11.2026 17:58:00: Получение данных по цитохимии:
+09.11.2026 17:58:00:                 SELECT
+                    i.Investigation_Name AS Название,
+                    COUNT(CASE WHEN r.Department =  17 THEN ri.Investigation END) AS Консультативное,
+                    COUNT(CASE WHEN r.Department IN (29, 30, 31, 69761, 69762, 69763, 69764) THEN ri.Investigation END) AS РП,
+                    COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN ri.Investigation END) AS Стационар
+                FROM Request.Request_Investigation ri
+                JOIN Request.Request r ON r.Request_ID = ri.Request
+                JOIN Financing.Investigation i ON i.Investigation_ID = ri.Investigation
+                WHERE ri.Investigation IN (143, 144, 145, 146, 147)
+                AND EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = ri.Request AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_ AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_)) 
+                GROUP BY i.Investigation_Name
+                ORDER BY i.Investigation_Name  
+09.11.2026 17:58:00: Нет данных по цитохимии для формирования отчёта.
+09.11.2026 17:58:00: Фомрирование Excel отчета...
+09.11.2026 17:58:01: Отправка отчета на почту.
+09.11.2026 17:58:01: Отправка файла C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\bin\Debug\net10.0\Отчет_миелограммы_ЦХ_20260901_20260930.xlsx на почту anton.petuhov@dgoi.ru
+09.11.2026 17:58:02: Следующий ежемесячный отчёт по миелограммам в 2026-12-09 17:58:00
+09.11.2026 17:59:38: Служба формирования отчетов запущена
+09.11.2026 17:59:38: Ежемесячный отчёт по миелограммам запланирован на 2026-11-09 18:00:00
+09.11.2026 18:00:00: Запуск ежемесячного отчёта по миелограммам в 09.11.2026 18:00:00
+09.11.2026 18:00:00: Период отчёта: с 01.08.2026 по 31.08.2026
+09.11.2026 18:00:00: Начало формирования отчета по миелограммам. Дата формирования: 09.11.2026 18:00:00
+09.11.2026 18:00:00: Период отчёта С: 01.08.2026 По: 31.08.2026
+09.11.2026 18:00:00: Получение данных из БД...
+09.11.2026 18:00:00: Получение данных по миелограммам:
+09.11.2026 18:00:00:                SELECT 'Выдано заключений - описание' AS Название,
+                       COUNT(CASE WHEN r.Department =  17 THEN 1 END) AS Консультативное,
+                       COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS РП,
+                       COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS Стационар
+               FROM Request.Request r
+               WHERE EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = r.Request_ID AND dfr.Dyn_Field_Item IN (65, 66, 68, 102))
+                     AND EXISTS (SELECT 1 FROM Request.Request_Status rs 
+                                    WHERE rs.Request = r.Request_ID AND rs.Status = 7 
+                                    AND rs.Req_Status_Chg_Date >= @StartDate_
+                                    AND rs.Req_Status_Chg_Date < DATEADD(DAY, 1, @EndDate_))
+
+               UNION ALL
+
+               SELECT 'Выдано пунктатов - описание' AS Название,
+                      COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                      COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                      COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+               FROM Request.Sample s2
+               JOIN Request.Request r ON r.Request_ID = s2.Request            
+               WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs
+                                WHERE rs.Request = s2.Request AND rs.Status = 7
+                                AND rs.Req_Status_Chg_Date >= @StartDate_
+                                AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+               AND EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = s2.Request AND dfr.Dyn_Field_Item IN (65, 66, 68, 102))
+
+               UNION ALL
+
+               SELECT 'Выдано заключений - поиск' AS Название,
+                      COUNT(CASE WHEN r.Department =  17 THEN 1 END) AS Консультативное,
+                      COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS РП,
+                      COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS Стационар
+              FROM Request.Request r
+              WHERE EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = r.Request_ID AND dfr.Dyn_Field_Item IN (65, 67, 68, 101, 102, 103))
+              AND EXISTS (SELECT 1 FROM Request.Request_Status rs 
+                            WHERE rs.Request = r.Request_ID AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+
+              UNION ALL
+                
+              SELECT 'Выдано пунктатов - поиск' AS Название,
+                     COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                     COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                     COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+              FROM Request.Sample s2
+              JOIN Request.Request r ON r.Request_ID = s2.Request            
+              WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs 
+                                WHERE rs.Request = s2.Request AND rs.Status = 7
+                                AND rs.Req_Status_Chg_Date >= @StartDate_
+                                AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+              AND EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = s2.Request AND dfr.Dyn_Field_Item IN (65, 67, 68, 101, 102, 103))
+
+              UNION ALL
+
+              SELECT 'Выдано заключений - Заключения ОЛ' AS Название,
+                     COUNT(CASE WHEN r.Department =  17 THEN 1 END) AS Консультативное,
+                     COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS РП,
+                     COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS Стационар
+              FROM Request.Request r
+              WHERE EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr
+                                WHERE dfr.Request = r.Request_ID
+                                AND dfr.Dyn_Field_Item IN (70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99))
+              AND EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = r.Request_ID AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+
+             UNION ALL
+
+             SELECT 'Выдано пунктатов - Заключения ОЛ' AS Название,
+                    COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                    COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                    COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+             FROM Request.Sample s2 
+             JOIN Request.Request r ON r.Request_ID = s2.Request            
+             WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = s2.Request AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+            AND EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr
+                            WHERE dfr.Request = s2.Request
+                            AND dfr.Dyn_Field_Item IN (70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99))
+
+            UNION ALL
+
+            SELECT 'Выдано заключений - материал не диагностический' AS Название,
+                   COUNT(CASE WHEN r.Department =  17 THEN 1 END) AS Консультативное,
+                   COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS РП,
+                   COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS Стационар
+            FROM Request.Request r
+            WHERE EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = r.Request_ID AND dfr.Dyn_Field_Item IN (69))
+            AND EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = r.Request_ID AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+
+            UNION ALL
+
+            SELECT 'Выдано пунктатов - материал не диагностический' AS Название,
+                   COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                   COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                   COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+            FROM Request.Sample s2
+            JOIN Request.Request r ON r.Request_ID = s2.Request            
+            WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = s2.Request AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+            AND EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = s2.Request AND dfr.Dyn_Field_Item IN (69))
+
+           UNION ALL
+
+           SELECT 'Выдано пунктатов ВСЕГО' AS Название,
+                  COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                  COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                  COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+          FROM Request.Sample s2
+          JOIN Request.Request r ON r.Request_ID = s2.Request
+          WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = s2.Request AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_));
+
+09.11.2026 18:00:00: Данные получены.
+09.11.2026 18:00:00: Получение данных по цитохимии:
+09.11.2026 18:00:00:                 SELECT
+                    i.Investigation_Name AS Название,
+                    COUNT(CASE WHEN r.Department =  17 THEN ri.Investigation END) AS Консультативное,
+                    COUNT(CASE WHEN r.Department IN (29, 30, 31, 69761, 69762, 69763, 69764) THEN ri.Investigation END) AS РП,
+                    COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN ri.Investigation END) AS Стационар
+                FROM Request.Request_Investigation ri
+                JOIN Request.Request r ON r.Request_ID = ri.Request
+                JOIN Financing.Investigation i ON i.Investigation_ID = ri.Investigation
+                WHERE ri.Investigation IN (143, 144, 145, 146, 147)
+                AND EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = ri.Request AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_ AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_)) 
+                GROUP BY i.Investigation_Name
+                ORDER BY i.Investigation_Name  
+09.11.2026 18:00:00: Нет данных по цитохимии для формирования отчёта.
+09.11.2026 18:00:00: Фомрирование Excel отчета...
+09.11.2026 18:00:01: Отправка отчета на почту.
+09.11.2026 18:00:01: Отправка файла C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\bin\Debug\net10.0\Отчет_миелограммы_ЦХ_20260801_20260831.xlsx на почту anton.petuhov@dgoi.ru
+09.11.2026 18:00:02: Следующий ежемесячный отчёт по миелограммам в 2026-12-09 18:00:00
+09.11.2026 18:03:19: Служба формирования отчетов запущена
+09.11.2026 18:03:19: Ежемесячный отчёт по миелограммам запланирован на 2026-11-09 18:05:00
+09.11.2026 18:05:00: Запуск ежемесячного отчёта по миелограммам в 09.11.2026 18:05:00
+09.11.2026 18:05:00: Период отчёта: с 01.07.2026 по 31.07.2026
+09.11.2026 18:05:00: Начало формирования отчета по миелограммам. Дата формирования: 09.11.2026 18:05:00
+09.11.2026 18:05:00: Период отчёта С: 01.07.2026 По: 31.07.2026
+09.11.2026 18:05:00: Получение данных из БД...
+09.11.2026 18:05:00: Получение данных по миелограммам:
+09.11.2026 18:05:00:                SELECT 'Выдано заключений - описание' AS Название,
+                       COUNT(CASE WHEN r.Department =  17 THEN 1 END) AS Консультативное,
+                       COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS РП,
+                       COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS Стационар
+               FROM Request.Request r
+               WHERE EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = r.Request_ID AND dfr.Dyn_Field_Item IN (65, 66, 68, 102))
+                     AND EXISTS (SELECT 1 FROM Request.Request_Status rs 
+                                    WHERE rs.Request = r.Request_ID AND rs.Status = 7 
+                                    AND rs.Req_Status_Chg_Date >= @StartDate_
+                                    AND rs.Req_Status_Chg_Date < DATEADD(DAY, 1, @EndDate_))
+
+               UNION ALL
+
+               SELECT 'Выдано пунктатов - описание' AS Название,
+                      COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                      COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                      COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+               FROM Request.Sample s2
+               JOIN Request.Request r ON r.Request_ID = s2.Request            
+               WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs
+                                WHERE rs.Request = s2.Request AND rs.Status = 7
+                                AND rs.Req_Status_Chg_Date >= @StartDate_
+                                AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+               AND EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = s2.Request AND dfr.Dyn_Field_Item IN (65, 66, 68, 102))
+
+               UNION ALL
+
+               SELECT 'Выдано заключений - поиск' AS Название,
+                      COUNT(CASE WHEN r.Department =  17 THEN 1 END) AS Консультативное,
+                      COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS РП,
+                      COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS Стационар
+              FROM Request.Request r
+              WHERE EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = r.Request_ID AND dfr.Dyn_Field_Item IN (65, 67, 68, 101, 102, 103))
+              AND EXISTS (SELECT 1 FROM Request.Request_Status rs 
+                            WHERE rs.Request = r.Request_ID AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+
+              UNION ALL
+                
+              SELECT 'Выдано пунктатов - поиск' AS Название,
+                     COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                     COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                     COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+              FROM Request.Sample s2
+              JOIN Request.Request r ON r.Request_ID = s2.Request            
+              WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs 
+                                WHERE rs.Request = s2.Request AND rs.Status = 7
+                                AND rs.Req_Status_Chg_Date >= @StartDate_
+                                AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+              AND EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = s2.Request AND dfr.Dyn_Field_Item IN (65, 67, 68, 101, 102, 103))
+
+              UNION ALL
+
+              SELECT 'Выдано заключений - Заключения ОЛ' AS Название,
+                     COUNT(CASE WHEN r.Department =  17 THEN 1 END) AS Консультативное,
+                     COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS РП,
+                     COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS Стационар
+              FROM Request.Request r
+              WHERE EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr
+                                WHERE dfr.Request = r.Request_ID
+                                AND dfr.Dyn_Field_Item IN (70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99))
+              AND EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = r.Request_ID AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+
+             UNION ALL
+
+             SELECT 'Выдано пунктатов - Заключения ОЛ' AS Название,
+                    COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                    COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                    COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+             FROM Request.Sample s2 
+             JOIN Request.Request r ON r.Request_ID = s2.Request            
+             WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = s2.Request AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+            AND EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr
+                            WHERE dfr.Request = s2.Request
+                            AND dfr.Dyn_Field_Item IN (70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99))
+
+            UNION ALL
+
+            SELECT 'Выдано заключений - материал не диагностический' AS Название,
+                   COUNT(CASE WHEN r.Department =  17 THEN 1 END) AS Консультативное,
+                   COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS РП,
+                   COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS Стационар
+            FROM Request.Request r
+            WHERE EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = r.Request_ID AND dfr.Dyn_Field_Item IN (69))
+            AND EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = r.Request_ID AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+
+            UNION ALL
+
+            SELECT 'Выдано пунктатов - материал не диагностический' AS Название,
+                   COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                   COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                   COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+            FROM Request.Sample s2
+            JOIN Request.Request r ON r.Request_ID = s2.Request            
+            WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = s2.Request AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+            AND EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = s2.Request AND dfr.Dyn_Field_Item IN (69))
+
+           UNION ALL
+
+           SELECT 'Выдано пунктатов ВСЕГО' AS Название,
+                  COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                  COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                  COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+          FROM Request.Sample s2
+          JOIN Request.Request r ON r.Request_ID = s2.Request
+          WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = s2.Request AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_));
+
+09.11.2026 18:05:00: Данные получены.
+09.11.2026 18:05:00: Получение данных по цитохимии:
+09.11.2026 18:05:00:                 SELECT
+                    i.Investigation_Name AS Название,
+                    COUNT(CASE WHEN r.Department =  17 THEN ri.Investigation END) AS Консультативное,
+                    COUNT(CASE WHEN r.Department IN (29, 30, 31, 69761, 69762, 69763, 69764) THEN ri.Investigation END) AS РП,
+                    COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN ri.Investigation END) AS Стационар
+                FROM Request.Request_Investigation ri
+                JOIN Request.Request r ON r.Request_ID = ri.Request
+                JOIN Financing.Investigation i ON i.Investigation_ID = ri.Investigation
+                WHERE ri.Investigation IN (143, 144, 145, 146, 147)
+                AND EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = ri.Request AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_ AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_)) 
+                GROUP BY i.Investigation_Name
+                ORDER BY i.Investigation_Name  
+09.11.2026 18:05:00: Нет данных по цитохимии для формирования отчёта.
+09.11.2026 18:05:00: Фомрирование Excel отчета...
+09.11.2026 18:05:01: Отправка отчета на почту.
+09.11.2026 18:05:01: Отправка файла C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\bin\Debug\net10.0\Отчет_миелограммы_ЦХ_20260701_20260731.xlsx на почту anton.petuhov@dgoi.ru
+09.11.2026 18:05:02: Следующий ежемесячный отчёт по миелограммам в 2026-12-09 18:05:00
