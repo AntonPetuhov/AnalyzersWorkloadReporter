@@ -3,24 +3,24 @@
   "WorkspaceRootPath": "C:\\Users\\anton.petuhov\\source\\repos\\AnalyzersWorkloadReporter\\",
   "Documents": [
     {
+      "AbsoluteMoniker": "D:0:0:{FC0BC0C5-272F-7603-7040-57CF4CEB63D6}|AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter.csproj|c:\\users\\anton.petuhov\\source\\repos\\analyzersworkloadreporter\\analyzersworkloadreporter\\mailsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{FC0BC0C5-272F-7603-7040-57CF4CEB63D6}|AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter.csproj|solutionrelative:analyzersworkloadreporter\\mailsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{FC0BC0C5-272F-7603-7040-57CF4CEB63D6}|AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter.csproj|c:\\users\\anton.petuhov\\source\\repos\\analyzersworkloadreporter\\analyzersworkloadreporter\\worker.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{FC0BC0C5-272F-7603-7040-57CF4CEB63D6}|AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter.csproj|solutionrelative:analyzersworkloadreporter\\worker.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{FC0BC0C5-272F-7603-7040-57CF4CEB63D6}|AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter.csproj|c:\\users\\anton.petuhov\\source\\repos\\analyzersworkloadreporter\\analyzersworkloadreporter\\mailsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
-      "RelativeMoniker": "D:0:0:{FC0BC0C5-272F-7603-7040-57CF4CEB63D6}|AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter.csproj|solutionrelative:analyzersworkloadreporter\\mailsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+      "AbsoluteMoniker": "D:0:0:{FC0BC0C5-272F-7603-7040-57CF4CEB63D6}|AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter.csproj|c:\\users\\anton.petuhov\\source\\repos\\analyzersworkloadreporter\\analyzersworkloadreporter\\unexecutedinvreporter.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{FC0BC0C5-272F-7603-7040-57CF4CEB63D6}|AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter.csproj|solutionrelative:analyzersworkloadreporter\\unexecutedinvreporter.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{FC0BC0C5-272F-7603-7040-57CF4CEB63D6}|AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter.csproj|c:\\users\\anton.petuhov\\source\\repos\\analyzersworkloadreporter\\analyzersworkloadreporter\\myelogram30form.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{FC0BC0C5-272F-7603-7040-57CF4CEB63D6}|AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter.csproj|solutionrelative:analyzersworkloadreporter\\myelogram30form.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{FC0BC0C5-272F-7603-7040-57CF4CEB63D6}|AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter.csproj|c:\\users\\anton.petuhov\\source\\repos\\analyzersworkloadreporter\\analyzersworkloadreporter\\reporter.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{FC0BC0C5-272F-7603-7040-57CF4CEB63D6}|AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter.csproj|solutionrelative:analyzersworkloadreporter\\reporter.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{FC0BC0C5-272F-7603-7040-57CF4CEB63D6}|AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter.csproj|c:\\users\\anton.petuhov\\source\\repos\\analyzersworkloadreporter\\analyzersworkloadreporter\\doctorsordersreporter.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{FC0BC0C5-272F-7603-7040-57CF4CEB63D6}|AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter.csproj|solutionrelative:analyzersworkloadreporter\\doctorsordersreporter.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{FC0BC0C5-272F-7603-7040-57CF4CEB63D6}|AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter.csproj|c:\\users\\anton.petuhov\\source\\repos\\analyzersworkloadreporter\\analyzersworkloadreporter\\mailsender.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{FC0BC0C5-272F-7603-7040-57CF4CEB63D6}|AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter.csproj|solutionrelative:analyzersworkloadreporter\\mailsender.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{FC0BC0C5-272F-7603-7040-57CF4CEB63D6}|AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter.csproj|c:\\users\\anton.petuhov\\source\\repos\\analyzersworkloadreporter\\analyzersworkloadreporter\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
@@ -29,18 +29,6 @@
     {
       "AbsoluteMoniker": "D:0:0:{FC0BC0C5-272F-7603-7040-57CF4CEB63D6}|AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter.csproj|c:\\users\\anton.petuhov\\source\\repos\\analyzersworkloadreporter\\analyzersworkloadreporter\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
       "RelativeMoniker": "D:0:0:{FC0BC0C5-272F-7603-7040-57CF4CEB63D6}|AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter.csproj|solutionrelative:analyzersworkloadreporter\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{FC0BC0C5-272F-7603-7040-57CF4CEB63D6}|AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter.csproj|c:\\users\\anton.petuhov\\source\\repos\\analyzersworkloadreporter\\analyzersworkloadreporter\\reportmailsettings.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{FC0BC0C5-272F-7603-7040-57CF4CEB63D6}|AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter.csproj|solutionrelative:analyzersworkloadreporter\\reportmailsettings.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{FC0BC0C5-272F-7603-7040-57CF4CEB63D6}|AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter.csproj|c:\\users\\anton.petuhov\\source\\repos\\analyzersworkloadreporter\\analyzersworkloadreporter\\mailsender.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{FC0BC0C5-272F-7603-7040-57CF4CEB63D6}|AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter.csproj|solutionrelative:analyzersworkloadreporter\\mailsender.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{FC0BC0C5-272F-7603-7040-57CF4CEB63D6}|AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter.csproj|c:\\users\\anton.petuhov\\source\\repos\\analyzersworkloadreporter\\analyzersworkloadreporter\\testrecord.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{FC0BC0C5-272F-7603-7040-57CF4CEB63D6}|AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter.csproj|solutionrelative:analyzersworkloadreporter\\testrecord.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{FC0BC0C5-272F-7603-7040-57CF4CEB63D6}|AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter.csproj|c:\\users\\anton.petuhov\\source\\repos\\analyzersworkloadreporter\\analyzersworkloadreporter\\logger.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
@@ -54,71 +42,50 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 8,
+          "SelectedChildIndex": 2,
           "Children": [
             {
               "$type": "Document",
               "DocumentIndex": 2,
+              "Title": "UnexecutedInvReporter.cs",
+              "DocumentMoniker": "C:\\Users\\anton.petuhov\\source\\repos\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter\\UnexecutedInvReporter.cs",
+              "RelativeDocumentMoniker": "AnalyzersWorkloadReporter\\UnexecutedInvReporter.cs",
+              "ToolTip": "C:\\Users\\anton.petuhov\\source\\repos\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter\\UnexecutedInvReporter.cs",
+              "RelativeToolTip": "AnalyzersWorkloadReporter\\UnexecutedInvReporter.cs",
+              "ViewState": "AgIAACMAAAAAAAAAAAAuwNQAAAB0AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-17T12:46:17.787Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
               "Title": "Myelogram30Form.cs",
               "DocumentMoniker": "C:\\Users\\anton.petuhov\\source\\repos\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter\\Myelogram30Form.cs",
               "RelativeDocumentMoniker": "AnalyzersWorkloadReporter\\Myelogram30Form.cs",
               "ToolTip": "C:\\Users\\anton.petuhov\\source\\repos\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter\\Myelogram30Form.cs",
               "RelativeToolTip": "AnalyzersWorkloadReporter\\Myelogram30Form.cs",
-              "ViewState": "AgIAADIAAAAAAAAAAADwv0UAAAAWAAAAAAAAAA==",
+              "ViewState": "AgIAAGQAAAAAAAAAAAAQwFUBAAA4AAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-10-29T09:27:50.942Z"
+              "WhenOpened": "2026-10-29T09:27:50.942Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 7,
-              "Title": "ReportMailSettings.cs",
-              "DocumentMoniker": "C:\\Users\\anton.petuhov\\source\\repos\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter\\ReportMailSettings.cs",
-              "RelativeDocumentMoniker": "AnalyzersWorkloadReporter\\ReportMailSettings.cs",
-              "ToolTip": "C:\\Users\\anton.petuhov\\source\\repos\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter\\ReportMailSettings.cs",
-              "RelativeToolTip": "AnalyzersWorkloadReporter\\ReportMailSettings.cs",
-              "ViewState": "AgIAAAoAAAAAAAAAAAA1wCgAAAAPAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-10-22T14:48:05.049Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 4,
-              "Title": "DoctorsOrdersReporter.cs",
-              "DocumentMoniker": "C:\\Users\\anton.petuhov\\source\\repos\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter\\DoctorsOrdersReporter.cs",
-              "RelativeDocumentMoniker": "AnalyzersWorkloadReporter\\DoctorsOrdersReporter.cs",
-              "ToolTip": "C:\\Users\\anton.petuhov\\source\\repos\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter\\DoctorsOrdersReporter.cs",
-              "RelativeToolTip": "AnalyzersWorkloadReporter\\DoctorsOrdersReporter.cs",
-              "ViewState": "AgIAACYAAAAAAAAAAAAqwDwAAAAQAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-09-02T20:21:36.75Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 0,
               "Title": "mailsettings.json",
               "DocumentMoniker": "C:\\Users\\anton.petuhov\\source\\repos\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter\\mailsettings.json",
               "RelativeDocumentMoniker": "AnalyzersWorkloadReporter\\mailsettings.json",
               "ToolTip": "C:\\Users\\anton.petuhov\\source\\repos\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter\\mailsettings.json",
               "RelativeToolTip": "AnalyzersWorkloadReporter\\mailsettings.json",
-              "ViewState": "AgIAAAwAAAAAAAAAAAAAABAAAAAkAAAAAAAAAA==",
+              "ViewState": "AgIAAAkAAAAAAAAAAAAAACgAAAAVAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
-              "WhenOpened": "2026-08-24T12:05:34.982Z"
+              "WhenOpened": "2026-08-24T12:05:34.982Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 9,
-              "Title": "TestRecord.cs",
-              "DocumentMoniker": "C:\\Users\\anton.petuhov\\source\\repos\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter\\TestRecord.cs",
-              "RelativeDocumentMoniker": "AnalyzersWorkloadReporter\\TestRecord.cs",
-              "ToolTip": "C:\\Users\\anton.petuhov\\source\\repos\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter\\TestRecord.cs",
-              "RelativeToolTip": "AnalyzersWorkloadReporter\\TestRecord.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-07-30T11:51:54.291Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 10,
+              "DocumentIndex": 7,
               "Title": "Logger.cs",
               "DocumentMoniker": "C:\\Users\\anton.petuhov\\source\\repos\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter\\Logger.cs",
               "RelativeDocumentMoniker": "AnalyzersWorkloadReporter\\Logger.cs",
@@ -130,37 +97,26 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 3,
-              "Title": "Reporter.cs",
-              "DocumentMoniker": "C:\\Users\\anton.petuhov\\source\\repos\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter\\Reporter.cs",
-              "RelativeDocumentMoniker": "AnalyzersWorkloadReporter\\Reporter.cs",
-              "ToolTip": "C:\\Users\\anton.petuhov\\source\\repos\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter\\Reporter.cs",
-              "RelativeToolTip": "AnalyzersWorkloadReporter\\Reporter.cs",
-              "ViewState": "AgIAABEAAAAAAAAAAAA9wP8AAAAUAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-05-06T18:19:53.608Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 8,
+              "DocumentIndex": 4,
               "Title": "MailSender.cs",
               "DocumentMoniker": "C:\\Users\\anton.petuhov\\source\\repos\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter\\MailSender.cs",
               "RelativeDocumentMoniker": "AnalyzersWorkloadReporter\\MailSender.cs",
               "ToolTip": "C:\\Users\\anton.petuhov\\source\\repos\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter\\MailSender.cs",
               "RelativeToolTip": "AnalyzersWorkloadReporter\\MailSender.cs",
-              "ViewState": "AgIAACcAAAAAAAAAAAAkwD0AAAAkAAAAAAAAAA==",
+              "ViewState": "AgIAAEcAAAAAAAAAAADwvz0AAAAkAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-10-23T09:00:20.587Z"
+              "WhenOpened": "2026-10-23T09:00:20.587Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
+              "DocumentIndex": 1,
               "Title": "Worker.cs",
               "DocumentMoniker": "C:\\Users\\anton.petuhov\\source\\repos\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter\\Worker.cs",
               "RelativeDocumentMoniker": "AnalyzersWorkloadReporter\\Worker.cs",
               "ToolTip": "C:\\Users\\anton.petuhov\\source\\repos\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter\\Worker.cs",
               "RelativeToolTip": "AnalyzersWorkloadReporter\\Worker.cs",
-              "ViewState": "AgIAABcAAAAAAAAAAAAAADIAAAAMAAAAAAAAAA==",
+              "ViewState": "AgIAACAAAAAAAAAAAAAzwDYAAAAMAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-05-06T18:19:16.615Z",
               "EditorCaption": ""

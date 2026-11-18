@@ -31,6 +31,13 @@
     "mail_subject": "Отчет по миелограммам и цитохимии",
     "mail_body": "Отчет по миелограммам и цитохимии"
   },
+  "UnexecutedInvestigations": {
+    "emailsTo": [
+      "anton.petuhov@dgoi.ru"
+    ],
+    "mail_subject": "Отчет по невыполненным исследованиям (КДЛ)",
+    "mail_body": "Отчет по невыполненным исследованиям (КДЛ)"
+  },
   "BoneMarrow_test": {
     "emailsTo": [
       "anton.petuhov@dgoi.ru"

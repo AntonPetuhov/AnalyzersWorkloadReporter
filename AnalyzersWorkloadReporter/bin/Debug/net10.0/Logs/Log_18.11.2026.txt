@@ -1,0 +1,85 @@
+18.11.2026 11:49:40: Служба формирования отчетов запущена
+18.11.2026 11:49:40: Отчет по невыполненным исследованиям. Запуск запланирован на 2026-11-18 11:51:00
+18.11.2026 11:51:00: Вызов отчёта с датами: 2026-11-17 08:00:00 - 2026-11-18 08:00:00
+18.11.2026 11:51:00: Ежедневный запуск отчёта в 18.11.2026 11:51:00
+18.11.2026 11:51:00: Начало формирования отчета невыполненным исследованиям. Дата формирования: 18.11.2026 11:51:00
+18.11.2026 11:51:00: Период отчёта С: 17.11.2026 По: 18.11.2026
+18.11.2026 11:51:00: Получение данных из БД...
+18.11.2026 11:51:00: Получение данных по невыполненным заявкам
+18.11.2026 11:51:03: Ошибка при формировании отчёта по невыполненным заявкам: System.Data.SqlTypes.SqlNullValueException: Data is Null. This method or property cannot be called on Null values.
+   at Microsoft.Data.SqlClient.SqlBuffer.ThrowIfNull()
+   at Microsoft.Data.SqlClient.SqlBuffer.get_String()
+   at Microsoft.Data.SqlClient.SqlDataReader.GetString(Int32 i)
+   at AnalyzersWorkloadReporter.UnexecutedInvReporter.GetDataFromDB(DateTime startDate, DateTime endDate) in C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\UnexecutedInvReporter.cs:line 159
+   at AnalyzersWorkloadReporter.UnexecutedInvReporter.GenerateReportAsync(DateTime startDate, DateTime endDate) in C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\UnexecutedInvReporter.cs:line 56
+18.11.2026 11:51:03: Следующий запуск отчёта в 2026-11-19 11:51
+18.11.2026 12:17:17: Служба формирования отчетов запущена
+18.11.2026 12:17:17: Отчет по невыполненным исследованиям. Запуск запланирован на 2026-11-18 12:18:00
+18.11.2026 12:18:00: Вызов отчёта с датами: 2026-11-17 08:00:00 - 2026-11-18 08:00:00
+18.11.2026 12:18:00: Ежедневный запуск отчёта в 18.11.2026 12:18:00
+18.11.2026 12:18:00: Начало формирования отчета невыполненным исследованиям. Дата формирования: 18.11.2026 12:18:00
+18.11.2026 12:18:00: Период отчёта С: 17.11.2026 По: 18.11.2026
+18.11.2026 12:18:00: Получение данных из БД...
+18.11.2026 12:18:00: Получение данных по невыполненным заявкам
+18.11.2026 12:18:02: Ошибка при формировании отчёта по невыполненным заявкам: System.Data.SqlTypes.SqlNullValueException: Data is Null. This method or property cannot be called on Null values.
+   at Microsoft.Data.SqlClient.SqlBuffer.ThrowIfNull()
+   at Microsoft.Data.SqlClient.SqlBuffer.get_String()
+   at Microsoft.Data.SqlClient.SqlDataReader.GetString(Int32 i)
+   at AnalyzersWorkloadReporter.UnexecutedInvReporter.GetDataFromDB(DateTime startDate, DateTime endDate) in C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\UnexecutedInvReporter.cs:line 160
+   at AnalyzersWorkloadReporter.UnexecutedInvReporter.GenerateReportAsync(DateTime startDate, DateTime endDate) in C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\UnexecutedInvReporter.cs:line 56
+18.11.2026 12:18:02: Следующий запуск отчёта в 2026-11-19 12:18
+18.11.2026 12:20:15: Служба формирования отчетов запущена
+18.11.2026 12:20:15: Отчет по невыполненным исследованиям. Запуск запланирован на 2026-11-18 12:21:00
+18.11.2026 12:21:00: Вызов отчёта с датами: 2026-11-17 08:00:00 - 2026-11-18 08:00:00
+18.11.2026 12:21:00: Ежедневный запуск отчёта в 18.11.2026 12:21:00
+18.11.2026 12:21:00: Начало формирования отчета невыполненным исследованиям. Дата формирования: 18.11.2026 12:21:00
+18.11.2026 12:21:00: Период отчёта С: 17.11.2026 По: 18.11.2026
+18.11.2026 12:21:00: Получение данных из БД...
+18.11.2026 12:21:00: Получение данных по невыполненным заявкам
+18.11.2026 12:21:00: Ошибка при формировании отчёта по невыполненным заявкам: System.InvalidCastException: Unable to cast object of type 'System.String' to type 'System.Int32'.
+   at Microsoft.Data.SqlClient.SqlBuffer.get_Int32()
+   at Microsoft.Data.SqlClient.SqlDataReader.GetInt32(Int32 i)
+   at AnalyzersWorkloadReporter.UnexecutedInvReporter.GetDataFromDB(DateTime startDate, DateTime endDate) in C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\UnexecutedInvReporter.cs:line 162
+   at AnalyzersWorkloadReporter.UnexecutedInvReporter.GenerateReportAsync(DateTime startDate, DateTime endDate) in C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\UnexecutedInvReporter.cs:line 58
+18.11.2026 12:21:00: Следующий запуск отчёта в 2026-11-19 12:21
+18.11.2026 12:23:20: Служба формирования отчетов запущена
+18.11.2026 12:23:20: Отчет по невыполненным исследованиям. Запуск запланирован на 2026-11-18 12:24:00
+18.11.2026 12:24:00: Вызов отчёта с датами: 2026-11-17 08:00:00 - 2026-11-18 08:00:00
+18.11.2026 12:24:00: Ежедневный запуск отчёта в 18.11.2026 12:24:00
+18.11.2026 12:24:00: Начало формирования отчета невыполненным исследованиям. Дата формирования: 18.11.2026 12:24:00
+18.11.2026 12:24:00: Период отчёта С: 17.11.2026 По: 18.11.2026
+18.11.2026 12:24:00: Получение данных из БД...
+18.11.2026 12:24:00: Получение данных по невыполненным заявкам
+18.11.2026 12:24:00: Ошибка при формировании отчёта по невыполненным заявкам: System.Data.SqlTypes.SqlNullValueException: Data is Null. This method or property cannot be called on Null values.
+   at Microsoft.Data.SqlClient.SqlBuffer.ThrowIfNull()
+   at Microsoft.Data.SqlClient.SqlBuffer.get_String()
+   at Microsoft.Data.SqlClient.SqlDataReader.GetString(Int32 i)
+   at AnalyzersWorkloadReporter.UnexecutedInvReporter.GetDataFromDB(DateTime startDate, DateTime endDate) in C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\UnexecutedInvReporter.cs:line 162
+   at AnalyzersWorkloadReporter.UnexecutedInvReporter.GenerateReportAsync(DateTime startDate, DateTime endDate) in C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\UnexecutedInvReporter.cs:line 58
+18.11.2026 12:24:00: Следующий запуск отчёта в 2026-11-19 12:24
+18.11.2026 12:29:46: Служба формирования отчетов запущена
+18.11.2026 12:29:46: Отчет по невыполненным исследованиям. Запуск запланирован на 2026-11-18 12:30:00
+18.11.2026 12:30:00: Вызов отчёта с датами: 2026-11-17 08:00:00 - 2026-11-18 08:00:00
+18.11.2026 12:30:00: Ежедневный запуск отчёта в 18.11.2026 12:30:00
+18.11.2026 12:30:00: Начало формирования отчета невыполненным исследованиям. Дата формирования: 18.11.2026 12:30:00
+18.11.2026 12:30:00: Период отчёта С: 17.11.2026 По: 18.11.2026
+18.11.2026 12:30:00: Получение данных из БД...
+18.11.2026 12:30:00: Получение данных по невыполненным заявкам
+18.11.2026 12:30:01: Данные получены.
+18.11.2026 12:30:01: Фомрирование Excel отчета...
+18.11.2026 12:30:02: Отправка отчета на почту.
+18.11.2026 12:30:02: Отправка файла C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\bin\Debug\net10.0\Отчет_Невыполненные заявки_20261117_20261118.xlsx на почту anton.petuhov@dgoi.ru
+18.11.2026 12:30:03: Следующий запуск отчёта в 2026-11-19 12:30
+18.11.2026 12:40:17: Служба формирования отчетов запущена
+18.11.2026 12:40:17: Отчет по невыполненным исследованиям. Запуск запланирован на 2026-11-18 12:42:00
+18.11.2026 12:42:00: Вызов отчёта с датами: 2026-11-17 08:00:00 - 2026-11-18 08:00:00
+18.11.2026 12:42:00: Ежедневный запуск отчёта в 18.11.2026 12:42:00
+18.11.2026 12:42:00: Начало формирования отчета невыполненным исследованиям. Дата формирования: 18.11.2026 12:42:00
+18.11.2026 12:42:00: Период отчёта С: 17.11.2026 По: 18.11.2026
+18.11.2026 12:42:00: Получение данных из БД...
+18.11.2026 12:42:00: Получение данных по невыполненным заявкам
+18.11.2026 12:42:00: Данные получены.
+18.11.2026 12:42:00: Фомрирование Excel отчета...
+18.11.2026 12:42:01: Отправка отчета на почту.
+18.11.2026 12:42:01: Отправка файла C:\Users\anton.petuhov\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\bin\Debug\net10.0\Отчет_Невыполненные заявки_20261117_20261118.xlsx на почту anton.petuhov@dgoi.ru
+18.11.2026 12:42:02: Следующий запуск отчёта в 2026-11-19 12:42

@@ -10,12 +10,14 @@ namespace AnalyzersWorkloadReporter
         private Timer dailyKMtimer;
         private Timer monthDocOrdersTimer;
         private Timer monthMyelogramTimer;
+        private Timer dailyUnexecutedTimer;
 
         Reporter reporter; // отчетник по нагрузке
 
         private readonly BoneMarrowReporter boneMarrowReporter;       // отчетник по пунктатам
         private readonly DoctorsOrdersReporter doctorsOrdersReporter; // отчетник контролю назначений врачей отделений
         private readonly Myelogram30Form myelo30FormReporter;         // отчетник по миеолограммам и цитохиии
+        private readonly UnexecutedInvReporter unexecutedReporter;    // отчетник по невыполненным исследованиям
 
         // День недели и время для запуска отчёта по пунктатам КМ
         //private readonly DayOfWeek boneMarrowReportDay = DayOfWeek.Monday;
@@ -37,6 +39,7 @@ namespace AnalyzersWorkloadReporter
             boneMarrowReporter = new BoneMarrowReporter(logger);
             doctorsOrdersReporter = new DoctorsOrdersReporter(logger);
             myelo30FormReporter = new Myelogram30Form(logger);
+            unexecutedReporter = new UnexecutedInvReporter(logger);
         }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -45,11 +48,12 @@ namespace AnalyzersWorkloadReporter
             logger.Log("Служба формирования отчетов запущена");
 
             // Настраиваем расписание
-            ScheduleDailyReport();          // ежедневный отчет (по нагрузке анализаторов)
-            //-ScheduleWeeklyReport();      // еженедельный отчет (по кол-ву пунктатов КМ)
-            ScheduleDailyKMReport();        // ежедневный отчет (по кол-ву пунктатов КМ)
-            ScheduleMonthDocOrdersReport(); // ежемесячный (назначения врачей)
-            ScheduleMonthMyelogramReport(); // ежемесячный по миелограммам и цитохимии (30 форма)
+            ScheduleDailyReport();           // ежедневный отчет (по нагрузке анализаторов)
+            //~ScheduleWeeklyReport();       // еженедельный отчет (по кол-ву пунктатов КМ)
+            ScheduleDailyKMReport();         // ежедневный отчет (по кол-ву пунктатов КМ)
+            ScheduleMonthDocOrdersReport();  // ежемесячный (назначения врачей)
+            ScheduleMonthMyelogramReport();  // ежемесячный по миелограммам и цитохимии (30 форма)
+            ScheduleDailyUnexecutedReport(); // ежедневный отчет по невыполненным исследованиям (КДЛ)
 
             await Task.CompletedTask;
         }
@@ -285,6 +289,46 @@ namespace AnalyzersWorkloadReporter
         }
         #endregion
 
+        #region ежедневный отчет по невыполненным исследованиям
+        private void ScheduleDailyUnexecutedReport()
+        {
+            var now = DateTime.Now;
+            //var scheduledTime = new DateTime(now.Year, now.Month, now.Day, 08, 30, 0);
+            var scheduledTime = new DateTime(now.Year, now.Month, now.Day, 8, 30, 0);
+
+            if (now > scheduledTime)
+                scheduledTime = scheduledTime.AddDays(1);
+
+            var timeUntilFirstRun = scheduledTime - now;
+
+            logger.Log($"Отчет по невыполненным исследованиям. Запуск запланирован на {scheduledTime:yyyy-MM-dd HH:mm:ss}");
+
+            dailyUnexecutedTimer = new Timer(_ =>
+            {
+                // Даты по которым будем формировать отчет
+                //DateTime dateFrom = DateTime.Today.AddDays(-1);
+                //DateTime dateTo = DateTime.Today.AddDays(-1).AddHours(23).AddMinutes(59).AddSeconds(59);
+                DateTime dateFrom = DateTime.Today.AddDays(-1).AddHours(8); // вчера 08:00
+                DateTime dateTo = DateTime.Today.AddHours(8);               // сегодня 08:00
+
+                logger.Log($"Вызов отчёта с датами: {dateFrom:yyyy-MM-dd HH:mm:ss} - {dateTo:yyyy-MM-dd HH:mm:ss}");
+
+                try
+                {
+                    logger.Log($"Ежедневный запуск отчёта в {DateTime.Now}");
+                    unexecutedReporter.GenerateReportAsync(dateFrom, dateTo);
+                }
+                catch (Exception ex)
+                {
+                    logger.Log(ex.ToString());
+                }
+
+                logger.Log($"Следующий запуск отчёта в {DateTime.Now.AddDays(1):yyyy-MM-dd HH:mm}");
+            }
+            , null, timeUntilFirstRun, TimeSpan.FromDays(1));
+        }
+        #endregion
+
         // еженедельный отчет
         private void ScheduleWeeklyReport()
         {
@@ -329,12 +373,13 @@ namespace AnalyzersWorkloadReporter
         // Остановка службы
         public override async Task StopAsync(CancellationToken cancellationToken)
         {
-            logger.Log("Служба формирования отчета по нагрузке анализаторов останавливается");
+            logger.Log("Служба формирования отчетов останавливается");
             _timer?.Dispose();
             dailyKMtimer?.Dispose();
             weeklyTimer?.Dispose();
             monthDocOrdersTimer?.Dispose();
             monthMyelogramTimer?.Dispose();
+            dailyUnexecutedTimer?.Dispose();
             await base.StopAsync(cancellationToken);
         }
     }
