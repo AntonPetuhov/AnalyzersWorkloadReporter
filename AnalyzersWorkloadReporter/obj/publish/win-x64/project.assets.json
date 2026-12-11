@@ -947,7 +947,7 @@
           }
         }
       },
-      "Microsoft.NET.ILLink.Tasks/10.0.12": {
+      "Microsoft.NET.ILLink.Tasks/10.0.15": {
         "type": "package",
         "build": {
           "build/Microsoft.NET.ILLink.Tasks.props": {}
@@ -2065,7 +2065,7 @@
           }
         }
       },
-      "Microsoft.NET.ILLink.Tasks/10.0.12": {
+      "Microsoft.NET.ILLink.Tasks/10.0.15": {
         "type": "package",
         "build": {
           "build/Microsoft.NET.ILLink.Tasks.props": {}
@@ -3628,10 +3628,10 @@
         "microsoft.io.recyclablememorystream.nuspec"
       ]
     },
-    "Microsoft.NET.ILLink.Tasks/10.0.12": {
-      "sha512": "xi+BDjFpW+Sb+MHFHaH6Y/gV9I8BluFwRXc1QyCdoZbIK26eNiBeFuMTe/FMwc33G1wdHCyDg7CVTmb8OdQrMQ==",
+    "Microsoft.NET.ILLink.Tasks/10.0.15": {
+      "sha512": "u0WnRcZgBZYHlVFpbe/3Adpmb9rmNJ8/fmEwqc/xjB7fFppq+gfaLJd3Sdaw+J02zV0eP/T9dneQ3Dv5jWw6bw==",
       "type": "package",
-      "path": "microsoft.net.illink.tasks/10.0.12",
+      "path": "microsoft.net.illink.tasks/10.0.15",
       "hasTools": true,
       "files": [
         ".nupkg.metadata",
@@ -3644,7 +3644,7 @@
         "build/Microsoft.NET.ILLink.Analyzers.props",
         "build/Microsoft.NET.ILLink.Tasks.props",
         "build/Microsoft.NET.ILLink.targets",
-        "microsoft.net.illink.tasks.10.0.12.nupkg.sha512",
+        "microsoft.net.illink.tasks.10.0.15.nupkg.sha512",
         "microsoft.net.illink.tasks.nuspec",
         "tools/net/ILLink.Tasks.deps.json",
         "tools/net/ILLink.Tasks.dll",
@@ -4058,28 +4058,28 @@
       "Microsoft.Data.SqlClient >= 7.0.1",
       "Microsoft.Extensions.Hosting >= 10.0.8",
       "Microsoft.Extensions.Hosting.WindowsServices >= 10.0.8",
-      "Microsoft.NET.ILLink.Tasks >= 10.0.12",
+      "Microsoft.NET.ILLink.Tasks >= 10.0.15",
       "MimeKit >= 4.16.0"
     ]
   },
   "packageFolders": {
-    "C:\\Users\\anton.petuhov\\.nuget\\packages\\": {},
+    "C:\\Users\\anton.petuhov.FCCHO-MOSCOW\\.nuget\\packages\\": {},
     "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\anton.petuhov\\source\\repos\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter.csproj",
+      "projectUniqueName": "C:\\Users\\anton.petuhov.FCCHO-MOSCOW\\source\\repos\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter.csproj",
       "projectName": "AnalyzersWorkloadReporter",
-      "projectPath": "C:\\Users\\anton.petuhov\\source\\repos\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter.csproj",
-      "packagesPath": "C:\\Users\\anton.petuhov\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\anton.petuhov\\source\\repos\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter\\obj\\publish\\win-x64\\",
+      "projectPath": "C:\\Users\\anton.petuhov.FCCHO-MOSCOW\\source\\repos\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter.csproj",
+      "packagesPath": "C:\\Users\\anton.petuhov.FCCHO-MOSCOW\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\anton.petuhov.FCCHO-MOSCOW\\source\\repos\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter\\obj\\publish\\win-x64\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
       ],
       "configFilePaths": [
-        "C:\\Users\\anton.petuhov\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Users\\anton.petuhov.FCCHO-MOSCOW\\AppData\\Roaming\\NuGet\\NuGet.Config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
       ],
@@ -4107,7 +4107,7 @@
         "auditLevel": "low",
         "auditMode": "all"
       },
-      "SdkAnalysisLevel": "10.0.400"
+      "SdkAnalysisLevel": "11.0.100"
     },
     "frameworks": {
       "net10.0": {
@@ -4137,7 +4137,7 @@
           "Microsoft.NET.ILLink.Tasks": {
             "suppressParent": "All",
             "target": "Package",
-            "version": "[10.0.12, )",
+            "version": "[10.0.15, )",
             "autoReferenced": true
           },
           "MimeKit": {
@@ -4159,15 +4159,15 @@
         "downloadDependencies": [
           {
             "name": "Microsoft.AspNetCore.App.Runtime.win-x64",
-            "version": "[10.0.12, 10.0.12]"
+            "version": "[10.0.15, 10.0.15]"
           },
           {
             "name": "Microsoft.NETCore.App.Runtime.win-x64",
-            "version": "[10.0.12, 10.0.12]"
+            "version": "[10.0.15, 10.0.15]"
           },
           {
             "name": "Microsoft.WindowsDesktop.App.Runtime.win-x64",
-            "version": "[10.0.12, 10.0.12]"
+            "version": "[10.0.15, 10.0.15]"
           }
         ],
         "frameworkReferences": {
@@ -4175,7 +4175,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.401/PortableRuntimeIdentifierGraph.json",
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\11.0.100/PortableRuntimeIdentifierGraph.json",
         "packagesToPrune": {
           "Microsoft.CSharp": "(,4.7.32767]",
           "Microsoft.VisualBasic": "(,10.4.32767]",

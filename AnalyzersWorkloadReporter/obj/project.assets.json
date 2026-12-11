@@ -2909,23 +2909,23 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\anton.petuhov\\.nuget\\packages\\": {},
+    "C:\\Users\\anton.petuhov.FCCHO-MOSCOW\\.nuget\\packages\\": {},
     "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\anton.petuhov\\source\\repos\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter.csproj",
+      "projectUniqueName": "C:\\Users\\anton.petuhov.FCCHO-MOSCOW\\source\\repos\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter.csproj",
       "projectName": "AnalyzersWorkloadReporter",
-      "projectPath": "C:\\Users\\anton.petuhov\\source\\repos\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter.csproj",
-      "packagesPath": "C:\\Users\\anton.petuhov\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\anton.petuhov\\source\\repos\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter\\obj\\",
+      "projectPath": "C:\\Users\\anton.petuhov.FCCHO-MOSCOW\\source\\repos\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter.csproj",
+      "packagesPath": "C:\\Users\\anton.petuhov.FCCHO-MOSCOW\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\anton.petuhov.FCCHO-MOSCOW\\source\\repos\\AnalyzersWorkloadReporter\\AnalyzersWorkloadReporter\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
       ],
       "configFilePaths": [
-        "C:\\Users\\anton.petuhov\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Users\\anton.petuhov.FCCHO-MOSCOW\\AppData\\Roaming\\NuGet\\NuGet.Config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
       ],
@@ -2953,7 +2953,7 @@
         "auditLevel": "low",
         "auditMode": "all"
       },
-      "SdkAnalysisLevel": "10.0.400"
+      "SdkAnalysisLevel": "11.0.100"
     },
     "frameworks": {
       "net10.0": {
@@ -3001,7 +3001,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.401/PortableRuntimeIdentifierGraph.json",
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\11.0.100/PortableRuntimeIdentifierGraph.json",
         "packagesToPrune": {
           "Microsoft.CSharp": "(,4.7.32767]",
           "Microsoft.VisualBasic": "(,10.4.32767]",
@@ -3281,6 +3281,26 @@
   },
   "logs": [
     {
+      "code": "NU1902",
+      "level": "Warning",
+      "warningLevel": 1,
+      "message": "У пакета \"System.Security.Cryptography.Pkcs\" 10.0.7 есть известная уязвимость https://github.com/advisories/GHSA-2fmv-rv2c-59x7 (уровень серьезности: средний уровень)",
+      "libraryId": "System.Security.Cryptography.Pkcs",
+      "targetGraphs": [
+        "net10.0"
+      ]
+    },
+    {
+      "code": "NU1903",
+      "level": "Warning",
+      "warningLevel": 1,
+      "message": "У пакета \"System.Security.Cryptography.Pkcs\" 10.0.7 есть известная уязвимость https://github.com/advisories/GHSA-846f-f764-76mx (уровень серьезности: высокий уровень)",
+      "libraryId": "System.Security.Cryptography.Pkcs",
+      "targetGraphs": [
+        "net10.0"
+      ]
+    },
+    {
       "code": "NU1903",
       "level": "Warning",
       "warningLevel": 1,
@@ -3294,7 +3314,27 @@
       "code": "NU1903",
       "level": "Warning",
       "warningLevel": 1,
+      "message": "У пакета \"System.Security.Cryptography.Xml\" 10.0.7 есть известная уязвимость https://github.com/advisories/GHSA-7hqp-7c5m-4vq6 (уровень серьезности: высокий уровень)",
+      "libraryId": "System.Security.Cryptography.Xml",
+      "targetGraphs": [
+        "net10.0"
+      ]
+    },
+    {
+      "code": "NU1903",
+      "level": "Warning",
+      "warningLevel": 1,
       "message": "У пакета \"System.Security.Cryptography.Xml\" 10.0.7 есть известная уязвимость https://github.com/advisories/GHSA-8q5v-6pqq-x66h (уровень серьезности: высокий уровень)",
+      "libraryId": "System.Security.Cryptography.Xml",
+      "targetGraphs": [
+        "net10.0"
+      ]
+    },
+    {
+      "code": "NU1903",
+      "level": "Warning",
+      "warningLevel": 1,
+      "message": "У пакета \"System.Security.Cryptography.Xml\" 10.0.7 есть известная уязвимость https://github.com/advisories/GHSA-c399-9853-6jmj (уровень серьезности: высокий уровень)",
       "libraryId": "System.Security.Cryptography.Xml",
       "targetGraphs": [
         "net10.0"
@@ -3325,6 +3365,16 @@
       "level": "Warning",
       "warningLevel": 1,
       "message": "У пакета \"System.Security.Cryptography.Xml\" 10.0.7 есть известная уязвимость https://github.com/advisories/GHSA-mmjf-rqrv-855v (уровень серьезности: высокий уровень)",
+      "libraryId": "System.Security.Cryptography.Xml",
+      "targetGraphs": [
+        "net10.0"
+      ]
+    },
+    {
+      "code": "NU1903",
+      "level": "Warning",
+      "warningLevel": 1,
+      "message": "У пакета \"System.Security.Cryptography.Xml\" 10.0.7 есть известная уязвимость https://github.com/advisories/GHSA-r955-8q5j-3h83 (уровень серьезности: высокий уровень)",
       "libraryId": "System.Security.Cryptography.Xml",
       "targetGraphs": [
         "net10.0"

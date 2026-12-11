@@ -26,7 +26,7 @@ namespace AnalyzersWorkloadReporter
         // оставил для еженедельного отчета
         private readonly DayOfWeek boneMarrowReportDay = DayOfWeek.Monday;
         private readonly TimeSpan boneMarrowReportTime = new TimeSpan(09, 10, 0);
-        //private readonly TimeSpan boneMarrowReportTime = new TimeSpan(11, 47, 0);
+        //private readonly TimeSpan boneMarrowReportTime = new TimeSpan(10, 40, 0);
 
         // настройки ежемесячного отчета по миелограмме
         private readonly int myeloReportDay = 1;
@@ -115,7 +115,7 @@ namespace AnalyzersWorkloadReporter
         {
             var now = DateTime.Now;
             var scheduledTime = new DateTime(now.Year, now.Month, now.Day, 09, 05, 0);
-            //var scheduledTime = new DateTime(now.Year, now.Month, now.Day, 22, 55, 0);
+            //var scheduledTime = new DateTime(now.Year, now.Month, now.Day, 12, 32, 0);
 
             if (now > scheduledTime)
                 scheduledTime = scheduledTime.AddDays(1);
@@ -265,8 +265,8 @@ namespace AnalyzersWorkloadReporter
                     DateTime startDate = new DateTime(now.Year, now.Month, 1).AddMonths(-1);
                     DateTime endDate = startDate.AddMonths(1).AddSeconds(-1);
 
-                    //DateTime startDate = new DateTime(2026, 7, 1);
-                    //DateTime endDate = new DateTime(2026, 7, 31, 23, 59, 59);
+                    //DateTime startDate = new DateTime(2026, 11, 1);
+                    //DateTime endDate = new DateTime(2026, 12, 11, 12, 59, 59);
                     endDate = endDate.Date;
 
                     logger.Log($"Период отчёта: с {startDate:dd.MM.yyyy} по {endDate:dd.MM.yyyy}");

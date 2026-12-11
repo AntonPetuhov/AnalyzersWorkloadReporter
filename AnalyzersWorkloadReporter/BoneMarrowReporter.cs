@@ -73,11 +73,15 @@ namespace AnalyzersWorkloadReporter
                 // Получаем данные из KDLRPOD..ThyroidView
                 var otherPunctates = GetOtherPunctatesFromDB(startDate, endDate);
 
+                // Получаем данные по цитохимическим исследованиям
+                var cytochemistry = GetCytochemistryFromDB(startDate, endDate);
+
                 // Формируем Excel-файл
                 //string fileName = $"Отчёт по пунктатам костного мозга с {startDate:dd.MM.yyyy} по {endDate:dd.MM.yyyy}.xlsx";
                 string fileName = $"Отчёт по пунктатам с {startDate.ToShortDateString()}.xlsx";
                 string filePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, fileName);
-                CreateExcelReport(records, otherPunctates, filePath, startDate, endDate);
+                //CreateExcelReport(records, otherPunctates, filePath, startDate, endDate);
+                CreateExcelReport(records, otherPunctates, cytochemistry, filePath, startDate, endDate);
 
                 logger.Log($"Отправка отчета на почту.");
                 try
@@ -269,6 +273,64 @@ namespace AnalyzersWorkloadReporter
             }
             return records;
         }
+
+        // Цитохимические исследования
+        private List<BoneMarrowRecord> GetCytochemistryFromDB(DateTime startDate, DateTime endDate)
+        {
+            var records = new List<BoneMarrowRecord>();
+
+            string connStr = string.Concat(myeloConnectionString, $"User Id = {user}; Password = {password}");
+
+            string query = """
+                 SELECT
+                    CAST(rs.Req_Status_Chg_Date AS DATE) AS Дата,
+                    t.Test_Name                          AS Название,
+                    COUNT(rt.Test)                       AS Количество
+                FROM Request.Request_Test rt
+                JOIN Test.Test t                    ON t.Test_ID  = rt.Test
+                JOIN Request.Request_Status rs      ON rs.Request = rt.Request
+                WHERE rt.Test IN (481, 482, 483, 484, 485)
+                  AND rt.Validation_Date IS NOT NULL
+                  AND rs.Status = 7
+                  AND rs.Req_Status_Chg_Date >= @StartDate
+                  AND rs.Req_Status_Chg_Date <= @EndDate
+                GROUP BY CAST(rs.Req_Status_Chg_Date AS DATE), t.Test_ID, t.Test_Name
+                ORDER BY Дата, t.Test_Name;
+                """;
+
+            using (SqlConnection connection = new SqlConnection(connStr))
+            {
+                connection.Open();
+                using (SqlCommand command = new SqlCommand(query, connection))
+                {
+                    command.Parameters.Add(new SqlParameter("@StartDate", startDate));
+                    command.Parameters.Add(new SqlParameter("@EndDate", endDate));
+
+                    logger.Log("Получение данных по цитохимическим исследованиям");
+                    logger.Log(command.CommandText);
+
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            if (reader.IsDBNull(0)) continue;
+
+                            records.Add(new BoneMarrowRecord
+                            {
+                                Date = reader.GetDateTime(0),
+                                Name = reader.IsDBNull(1) ? "-" : reader.GetString(1),
+                                Count = reader.IsDBNull(2) ? 0 : reader.GetInt32(2)
+                            });
+                        }
+                        logger.Log($"Цитохимия: получено строк — {records.Count}");
+                    }
+                }
+            }
+
+            return records;
+
+        }
+
         // Другие пунктаты
         private List<BoneMarrowRecord> GetOtherPunctatesFromDB(DateTime startDate, DateTime endDate)
         {
@@ -345,7 +407,7 @@ namespace AnalyzersWorkloadReporter
         #endregion
 
         #region формирование отчета в excel
-        private void CreateExcelReport(List<BoneMarrowRecord> data, List<BoneMarrowRecord> dataList2, string filePath, DateTime startDate, DateTime endDate)
+        private void CreateExcelReport(List<BoneMarrowRecord> data, List<BoneMarrowRecord> dataList2, List<BoneMarrowRecord> cytochemistry, string filePath, DateTime startDate, DateTime endDate)
         {
             ExcelPackage.License.SetNonCommercialPersonal("FNKC");
 
@@ -357,6 +419,7 @@ namespace AnalyzersWorkloadReporter
 
                 // Получаем все уникальные даты (отсортированные)
                 var dates = data.Select(r => r.Date).Distinct().OrderBy(d => d).ToList();
+
                 // Получаем все уникальные названия категорий 
                 var categories = data.Select(r => r.Name).Distinct().ToList();
 
@@ -521,7 +584,10 @@ namespace AnalyzersWorkloadReporter
 
                 #endregion
 
-                // второй Лист, другие пунтктаты
+                // второй лист, цитохимия
+                CreateCytochemistrySheet(package, cytochemistry, startDate, endDate);
+
+                // третиий Лист, другие пунтктаты
                 //AddOtherPunctatesSheet(package, dataList2, startDate, endDate);
                 CreateOtherPunctatesSheet(package, dataList2, startDate, endDate);
 
@@ -625,6 +691,97 @@ namespace AnalyzersWorkloadReporter
                 worksheet.Cells.AutoFitColumns();
             }
    
+        }
+
+        private void CreateCytochemistrySheet(ExcelPackage package, List<BoneMarrowRecord> data, DateTime startDate, DateTime endDate)
+        {
+            var worksheet = package.Workbook.Worksheets.Add("Цитохимия");
+
+            // Если данных нет — оставляем понятную заглушку вместо пустого листа
+            if (data == null || data.Count == 0)
+            {
+                worksheet.Cells[1, 1].Value = $"Нет данных за период {startDate:dd.MM.yyyy} – {endDate:dd.MM.yyyy}";
+                worksheet.Cells.AutoFitColumns();
+                return;
+            }
+
+            // Уникальные даты и названия тестов
+            var dates = data.Select(r => r.Date).Distinct().OrderBy(d => d).ToList();
+            var categories = data.Select(r => r.Name).Distinct().OrderBy(n => n).ToList();
+
+            // Шапка: "Показатель", даты, "Итого"
+            int colIndex = 1;
+            worksheet.Cells[1, colIndex].Value = "Показатель";
+            colIndex++;
+
+            foreach (var date in dates)
+            {
+                worksheet.Cells[1, colIndex].Value = date.ToString("dd.MM");
+                colIndex++;
+            }
+
+            int totalCol = colIndex;
+            worksheet.Cells[1, totalCol].Value = "Итого";
+
+            int currentRow = 2;
+
+            // Строки по названиям тестов
+            foreach (var cat in categories)
+            {
+                worksheet.Cells[currentRow, 1].Value = cat;
+                int rowSum = 0;
+                int col = 2;
+                for (int i = 0; i < dates.Count; i++)
+                {
+                    var record = data.FirstOrDefault(r => r.Date == dates[i] && r.Name == cat);
+                    int count = record?.Count ?? 0;
+                    worksheet.Cells[currentRow, col].Value = count;
+                    rowSum += count;
+                    col++;
+                }
+                worksheet.Cells[currentRow, totalCol].Value = rowSum;
+                currentRow++;
+            }
+
+            // Итоговая строка "Всего"
+            worksheet.Cells[currentRow, 1].Value = "Всего";
+            worksheet.Cells[currentRow, 1].Style.Font.Bold = true;
+
+            int colT = 2;
+            for (int i = 0; i < dates.Count; i++)
+            {
+                int dayTotal = data.Where(r => r.Date == dates[i]).Sum(r => r.Count);
+                worksheet.Cells[currentRow, colT].Value = dayTotal;
+                worksheet.Cells[currentRow, colT].Style.Font.Bold = true;
+                colT++;
+            }
+            int totalAll = data.Sum(r => r.Count);
+            worksheet.Cells[currentRow, totalCol].Value = totalAll;
+            worksheet.Cells[currentRow, totalCol].Style.Font.Bold = true;
+            currentRow++;
+
+            // Форматирование (как на остальных листах)
+            int lastRow = currentRow - 1;
+            int lastCol = totalCol;
+
+            using (var headerRange = worksheet.Cells[1, 1, 1, lastCol])
+            {
+                headerRange.Style.Font.Bold = true;
+                headerRange.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                headerRange.Style.Fill.BackgroundColor.SetColor(Color.LightGray);
+                headerRange.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                headerRange.Style.Border.BorderAround(ExcelBorderStyle.Thin);
+            }
+
+            using (var dataRange = worksheet.Cells[2, 1, lastRow, lastCol])
+            {
+                dataRange.Style.Border.Left.Style = ExcelBorderStyle.Thin;
+                dataRange.Style.Border.Right.Style = ExcelBorderStyle.Thin;
+                dataRange.Style.Border.Top.Style = ExcelBorderStyle.Thin;
+                dataRange.Style.Border.Bottom.Style = ExcelBorderStyle.Thin;
+            }
+
+            worksheet.Cells.AutoFitColumns();
         }
 
         // Добавление выгрузки по другим пунктатам в отчет

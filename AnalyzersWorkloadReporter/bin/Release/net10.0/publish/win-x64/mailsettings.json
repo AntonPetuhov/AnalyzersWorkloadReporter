@@ -1,9 +1,7 @@
 {
   "BoneMarrow": {
     "emailsTo": [
-      "anton.petuhov@dgoi.ru",
-      "aleksandr.poletaev@dgoi.ru",
-      "Svetlana.Plyasunova@dgoi.ru"
+      "anton.petuhov@dgoi.ru"
     ],
     "mail_subject": "Отчет по количеству пунктатов",
     "mail_body": "Отчет по количеству пунктатов КМ (+ пунктаты ЩЖ, ЛУ, СЖ, паращитовидной железы)"

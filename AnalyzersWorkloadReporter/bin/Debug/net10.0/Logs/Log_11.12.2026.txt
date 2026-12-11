@@ -1,0 +1,188 @@
+11.12.2026 12:29:59: Служба формирования отчетов запущена
+11.12.2026 12:29:59: Отчет по нагрузке анализаторов. Первый запуск запланирован на 2026-12-12 09:00:00
+11.12.2026 12:29:59: Отчет по пунктатам. Первый запуск запланирован на 2026-12-11 12:32:00
+11.12.2026 12:29:59: Ежемесячный отчёт по назначениям врачей запланирован на 2027-01-01 09:10:00
+11.12.2026 12:29:59: Ежемесячный отчёт по миелограммам запланирован на 2026-12-11 12:35:00
+11.12.2026 12:29:59: Отчет по невыполненным исследованиям. Запуск запланирован на 2026-12-12 08:30:00
+11.12.2026 12:32:00: Вызов отчёта с датами: 2026-12-10 00:00:00 - 2026-12-10 23:59:59
+11.12.2026 12:32:00: Ежедневный запуск отчёта в 11.12.2026 12:32:00
+11.12.2026 12:32:00: Начало формирования отчета по пунктатам КМ. Дата формирования: 11.12.2026 12:32:00
+11.12.2026 12:32:00: Период отчёта С: 10.12.2026 По: 10.12.2026
+11.12.2026 12:32:00: Получение данных из БД...
+11.12.2026 12:32:00: Получение данных по миелограммам (кол-ву пунктатов КМ)
+11.12.2026 12:32:00: SELECT CAST(rs.Req_Status_Chg_Date AS DATE) AS Дата, 'Принято заказов' AS Название, COUNT(DISTINCT rs.Request) AS Количество FROM Request.Request_Status rs WHERE rs.status = 2 AND rs.Req_Status_Chg_Date >= @StartDate AND rs.Req_Status_Chg_Date <= @EndDate GROUP BY CAST(rs.Req_Status_Chg_Date AS DATE) UNION ALL SELECT CAST(reg.RegDate AS DATE) AS Дата, 'Принято пунктатов' AS Название, COUNT(s.Biomaterial) AS Количество FROM Request.Sample s CROSS APPLY(SELECT rs2.Req_Status_Chg_Date AS RegDate FROM Request.Request_Status rs2 WHERE rs2.Request = s.Request AND rs2.Status = 2) reg WHERE reg.RegDate >= @StartDate AND reg.RegDate <= @EndDate GROUP BY CAST(reg.RegDate AS DATE) UNION ALL SELECT CAST(val.ValDate AS DATE) AS Дата, 'Выдано заключений - описание' AS Название, COUNT(DISTINCT dfr.Request) AS Количество FROM Request.Dyn_Field_Req dfr CROSS APPLY(SELECT rs3.Req_Status_Chg_Date AS ValDate FROM Request.Request_Status rs3 WHERE rs3.Request = dfr.Request AND rs3.Status = 7) val WHERE dfr.Dyn_Field_Item IN(65, 66, 68, 102) AND val.ValDate >= @StartDate AND val.ValDate <= @EndDate GROUP BY CAST(val.ValDate AS DATE) UNION ALL SELECT CAST(val2.ValDate AS DATE) AS Дата, 'Выдано пунктатов - описание' AS Название, COUNT(s2.Biomaterial) AS Количество FROM Request.Sample s2 CROSS APPLY (SELECT rs4.Req_Status_Chg_Date AS ValDate FROM Request.Request_Status rs4 WHERE rs4.Request = s2.Request AND rs4.Status = 7) val2 WHERE val2.ValDate >= @StartDate AND val2.ValDate <= @EndDate AND EXISTS (SELECT * FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = s2.Request AND dfr.Dyn_Field_Item IN (65, 66, 68, 102)) GROUP BY CAST(val2.ValDate AS DATE) UNION ALL SELECT CAST(val.ValDate AS DATE) AS Дата, 'Выдано заключений - поиск' AS Название, COUNT(DISTINCT dfr.Request) AS Количество FROM Request.Dyn_Field_Req dfr CROSS APPLY(SELECT rs3.Req_Status_Chg_Date AS ValDate FROM Request.Request_Status rs3 WHERE rs3.Request = dfr.Request AND rs3.Status = 7) val WHERE dfr.Dyn_Field_Item IN(65, 67, 68, 101, 102, 103) AND val.ValDate >= @StartDate AND val.ValDate <= @EndDate GROUP BY CAST(val.ValDate AS DATE) UNION ALL SELECT CAST(val2.ValDate AS DATE) AS Дата, 'Выдано пунктатов - поиск' AS Название, COUNT(s2.Biomaterial) AS Количество FROM Request.Sample s2 CROSS APPLY (SELECT rs4.Req_Status_Chg_Date AS ValDate FROM Request.Request_Status rs4 WHERE rs4.Request = s2.Request AND rs4.Status = 7) val2 WHERE val2.ValDate >= @StartDate AND val2.ValDate <= @EndDate AND EXISTS (SELECT * FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = s2.Request AND dfr.Dyn_Field_Item IN (65, 67, 68, 101, 102, 103)) GROUP BY CAST(val2.ValDate AS DATE) UNION ALL SELECT CAST(val.ValDate AS DATE) AS Дата, 'Выдано заключений - Заключения ОЛ' AS Название, COUNT(DISTINCT dfr.Request) AS Количество FROM Request.Dyn_Field_Req dfr CROSS APPLY(SELECT rs3.Req_Status_Chg_Date AS ValDate FROM Request.Request_Status rs3 WHERE rs3.Request = dfr.Request AND rs3.Status = 7) val WHERE dfr.Dyn_Field_Item IN (70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99) AND val.ValDate >= @StartDate AND val.ValDate <= @EndDate GROUP BY CAST(val.ValDate AS DATE) UNION ALL SELECT CAST(val2.ValDate AS DATE) AS Дата, 'Выдано пунктатов - Заключения ОЛ' AS Название, COUNT(s2.Biomaterial) AS Количество FROM Request.Sample s2 CROSS APPLY (SELECT rs4.Req_Status_Chg_Date AS ValDate FROM Request.Request_Status rs4 WHERE rs4.Request = s2.Request AND rs4.Status = 7) val2 WHERE val2.ValDate >= @StartDate AND val2.ValDate <= @EndDate AND EXISTS (SELECT * FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = s2.Request AND dfr.Dyn_Field_Item IN (70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99)) GROUP BY CAST(val2.ValDate AS DATE) UNION ALL SELECT CAST(val.ValDate AS DATE) AS Дата, 'Выдано заключений - материал не диагностический' AS Название, COUNT(DISTINCT dfr.Request) AS Количество FROM Request.Dyn_Field_Req dfr CROSS APPLY(SELECT rs3.Req_Status_Chg_Date AS ValDate FROM Request.Request_Status rs3 WHERE rs3.Request = dfr.Request AND rs3.Status = 7) val WHERE dfr.Dyn_Field_Item IN (69) AND val.ValDate >= @StartDate AND val.ValDate <= @EndDate GROUP BY CAST(val.ValDate AS DATE) UNION ALL SELECT CAST(val2.ValDate AS DATE) AS Дата, 'Выдано пунктатов - материал не диагностический' AS Название, COUNT(s2.Biomaterial) AS Количество FROM Request.Sample s2 CROSS APPLY (SELECT rs4.Req_Status_Chg_Date AS ValDate FROM Request.Request_Status rs4 WHERE rs4.Request = s2.Request AND rs4.Status = 7) val2 WHERE val2.ValDate >= @StartDate AND val2.ValDate <= @EndDate AND EXISTS (SELECT * FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = s2.Request AND dfr.Dyn_Field_Item IN (69)) GROUP BY CAST(val2.ValDate AS DATE) UNION ALL SELECT CAST(val2.ValDate AS DATE) AS Дата, 'Выдано пунктатов ВСЕГО' AS Название, COUNT(s2.Biomaterial) AS Количество FROM Request.Sample s2 CROSS APPLY(SELECT rs4.Req_Status_Chg_Date AS ValDate FROM Request.Request_Status rs4 WHERE rs4.Request = s2.Request AND rs4.Status = 7) val2 WHERE val2.ValDate >= @StartDate AND val2.ValDate <= @EndDate GROUP BY CAST(val2.ValDate AS DATE)
+11.12.2026 12:32:00: Данные получены.
+11.12.2026 12:32:00: Получение данных по количеству пунктатов (ЩЖ, ЛУ, ПЩЖ, СЖ)
+11.12.2026 12:32:00: SELECT CAST(tv.[Дата исследования] AS DATE) AS День, CASE tv.[Код теста] WHEN 'КИ1325' THEN 'Пунктаты ЩЖ' WHEN 'КИ1326' THEN 'Пунктаты слюнной железы' WHEN 'КИ1327' THEN 'Пунктаты лимфоузлов' WHEN 'КИ1328' THEN 'Пунктаты паращитовидной железы' END AS Название, SUM(ISNULL(TRY_CAST(tv.Результат AS FLOAT), 0)) AS Количество FROM KDLPROD..ThyroidReportView tv WHERE tv.[Код теста] IN ('КИ1325', 'КИ1326', 'КИ1327', 'КИ1328') AND tv.[Дата исследования] >= @StartDate AND tv.[Дата исследования] <= @EndDate GROUP BY CAST(tv.[Дата исследования] AS DATE), CASE tv.[Код теста] WHEN 'КИ1325' THEN 'Пунктаты ЩЖ' WHEN 'КИ1326' THEN 'Пунктаты слюнной железы' WHEN 'КИ1327' THEN 'Пунктаты лимфоузлов' WHEN 'КИ1328' THEN 'Пунктаты паращитовидной железы' END ORDER BY День, Название;
+11.12.2026 12:32:01: Данные получены.
+11.12.2026 12:32:01: Получение данных по цитохимическим исследованиям
+11.12.2026 12:32:01:  SELECT
+    CAST(rs.Req_Status_Chg_Date AS DATE) AS Дата,
+    t.Test_Name                          AS Название,
+    COUNT(rt.Test)                       AS Количество
+FROM Request.Request_Test rt
+JOIN Test.Test t                    ON t.Test_ID  = rt.Test
+JOIN Request.Request_Status rs      ON rs.Request = rt.Request
+WHERE rt.Test IN (481, 482, 483, 484, 485)
+  AND rt.Validation_Date IS NOT NULL
+  AND rs.Status = 7
+  AND rs.Req_Status_Chg_Date >= @StartDate
+  AND rs.Req_Status_Chg_Date <= @EndDate
+GROUP BY CAST(rs.Req_Status_Chg_Date AS DATE), t.Test_ID, t.Test_Name
+ORDER BY Дата, t.Test_Name;
+11.12.2026 12:32:01: Цитохимия: получено строк — 1
+11.12.2026 12:32:01: Фомрирование Excel отчета...
+11.12.2026 12:32:02: Отправка отчета на почту.
+11.12.2026 12:32:02: Отправка файла C:\Users\anton.petuhov.FCCHO-MOSCOW\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\bin\Debug\net10.0\Отчёт по пунктатам с 10.12.2026.xlsx на почту anton.petuhov@dgoi.ru
+11.12.2026 12:32:03: Следующий запуск отчёта в 2026-12-12 12:32
+11.12.2026 12:35:00: Запуск ежемесячного отчёта по миелограммам в 11.12.2026 12:35:00
+11.12.2026 12:35:00: Период отчёта: с 01.11.2026 по 11.12.2026
+11.12.2026 12:35:00: Начало формирования отчета по миелограммам. Дата формирования: 11.12.2026 12:35:00
+11.12.2026 12:35:00: Период отчёта С: 01.11.2026 По: 11.12.2026
+11.12.2026 12:35:00: Получение данных из БД...
+11.12.2026 12:35:00: Получение данных по миелограммам:
+11.12.2026 12:35:00:                SELECT 'Выдано заключений - описание' AS Название,
+                       COUNT(CASE WHEN r.Department =  17 THEN 1 END) AS Консультативное,
+                       COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS РП,
+                       COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS Стационар
+               FROM Request.Request r
+               WHERE EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = r.Request_ID AND dfr.Dyn_Field_Item IN (65, 66, 68, 102))
+                     AND EXISTS (SELECT 1 FROM Request.Request_Status rs 
+                                    WHERE rs.Request = r.Request_ID AND rs.Status = 7 
+                                    AND rs.Req_Status_Chg_Date >= @StartDate_
+                                    AND rs.Req_Status_Chg_Date < DATEADD(DAY, 1, @EndDate_))
+
+               UNION ALL
+
+               SELECT 'Выдано пунктатов - описание' AS Название,
+                      COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                      COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                      COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+               FROM Request.Sample s2
+               JOIN Request.Request r ON r.Request_ID = s2.Request            
+               WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs
+                                WHERE rs.Request = s2.Request AND rs.Status = 7
+                                AND rs.Req_Status_Chg_Date >= @StartDate_
+                                AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+               AND EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = s2.Request AND dfr.Dyn_Field_Item IN (65, 66, 68, 102))
+
+               UNION ALL
+
+               SELECT 'Выдано заключений - поиск' AS Название,
+                      COUNT(CASE WHEN r.Department =  17 THEN 1 END) AS Консультативное,
+                      COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS РП,
+                      COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS Стационар
+              FROM Request.Request r
+              WHERE EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = r.Request_ID AND dfr.Dyn_Field_Item IN (65, 67, 68, 101, 102, 103))
+              AND EXISTS (SELECT 1 FROM Request.Request_Status rs 
+                            WHERE rs.Request = r.Request_ID AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+
+              UNION ALL
+                
+              SELECT 'Выдано пунктатов - поиск' AS Название,
+                     COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                     COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                     COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+              FROM Request.Sample s2
+              JOIN Request.Request r ON r.Request_ID = s2.Request            
+              WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs 
+                                WHERE rs.Request = s2.Request AND rs.Status = 7
+                                AND rs.Req_Status_Chg_Date >= @StartDate_
+                                AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+              AND EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = s2.Request AND dfr.Dyn_Field_Item IN (65, 67, 68, 101, 102, 103))
+
+              UNION ALL
+
+              SELECT 'Выдано заключений - Заключения ОЛ' AS Название,
+                     COUNT(CASE WHEN r.Department =  17 THEN 1 END) AS Консультативное,
+                     COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS РП,
+                     COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS Стационар
+              FROM Request.Request r
+              WHERE EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr
+                                WHERE dfr.Request = r.Request_ID
+                                AND dfr.Dyn_Field_Item IN (70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99))
+              AND EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = r.Request_ID AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+
+             UNION ALL
+
+             SELECT 'Выдано пунктатов - Заключения ОЛ' AS Название,
+                    COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                    COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                    COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+             FROM Request.Sample s2 
+             JOIN Request.Request r ON r.Request_ID = s2.Request            
+             WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = s2.Request AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+            AND EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr
+                            WHERE dfr.Request = s2.Request
+                            AND dfr.Dyn_Field_Item IN (70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99))
+
+            UNION ALL
+
+            SELECT 'Выдано заключений - материал не диагностический' AS Название,
+                   COUNT(CASE WHEN r.Department =  17 THEN 1 END) AS Консультативное,
+                   COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS РП,
+                   COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN 1 END) AS Стационар
+            FROM Request.Request r
+            WHERE EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = r.Request_ID AND dfr.Dyn_Field_Item IN (69))
+            AND EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = r.Request_ID AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+
+            UNION ALL
+
+            SELECT 'Выдано пунктатов - материал не диагностический' AS Название,
+                   COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                   COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                   COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+            FROM Request.Sample s2
+            JOIN Request.Request r ON r.Request_ID = s2.Request            
+            WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = s2.Request AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+            AND EXISTS (SELECT 1 FROM Request.Dyn_Field_Req dfr WHERE dfr.Request = s2.Request AND dfr.Dyn_Field_Item IN (69))
+
+           UNION ALL
+
+           SELECT 'Выдано пунктатов ВСЕГО' AS Название,
+                  COUNT(CASE WHEN r.Department =  17 THEN s2.Biomaterial END) AS Консультативное,
+                  COUNT(CASE WHEN r.Department in (29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS РП,
+                  COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN s2.Biomaterial END) AS Стационар
+          FROM Request.Sample s2
+          JOIN Request.Request r ON r.Request_ID = s2.Request
+          WHERE EXISTS (SELECT 1 FROM Request.Request_Status rs
+                            WHERE rs.Request = s2.Request AND rs.Status = 7
+                            AND rs.Req_Status_Chg_Date >= @StartDate_
+                            AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_));
+
+11.12.2026 12:35:00: Данные получены.
+11.12.2026 12:35:00: Получение данных по цитохимии:
+11.12.2026 12:35:00:                   SELECT
+                    t.Test_Name AS Название,
+                    COUNT(CASE WHEN r.Department = 17 THEN rt.Test END) AS Консультативное,
+                    COUNT(CASE WHEN r.Department IN (29, 30, 31, 69761, 69762, 69763, 69764) THEN rt.Test END) AS РП,
+                    COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN rt.Test END) AS Стационар
+                  FROM Request.Request_Test rt
+                  JOIN Request.Request r ON r.Request_ID = rt.Request
+                  JOIN Test.Test t ON t.Test_ID = rt.Test
+                  WHERE rt.Test IN (481, 482, 483, 484, 485)
+                  AND EXISTS (SELECT 1 FROM Request.Request_Status rs 
+                    WHERE rs.Request = rt.Request AND rs.Status = 7 
+                    AND rs.Req_Status_Chg_Date >= @StartDate_ AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+                    AND rt.Validation_Date IS NOT NULL
+                  GROUP BY t.Test_ID, t.Test_Name
+                  ORDER BY t.Test_Name;  
+11.12.2026 12:35:00: Данные получены.
+11.12.2026 12:35:00: Фомрирование Excel отчета...
+11.12.2026 12:35:00: Отправка отчета на почту.
+11.12.2026 12:35:00: Отправка файла C:\Users\anton.petuhov.FCCHO-MOSCOW\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\bin\Debug\net10.0\Отчет_миелограммы_ЦХ_20261101_20261211.xlsx на почту anton.petuhov@dgoi.ru
+11.12.2026 12:35:00: Следующий ежемесячный отчёт по миелограммам в 2027-01-11 12:35:00

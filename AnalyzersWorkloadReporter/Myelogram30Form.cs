@@ -276,6 +276,7 @@ namespace AnalyzersWorkloadReporter
 
             myeloConnectionString = string.Concat(myeloConnectionString, $"User Id = {user}; Password = {password}");
 
+            /*
             string query = """
                             SELECT
                                 i.Investigation_Name AS Название,
@@ -291,6 +292,25 @@ namespace AnalyzersWorkloadReporter
                                         AND rs.Req_Status_Chg_Date >= @StartDate_ AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_)) 
                             GROUP BY i.Investigation_Name
                             ORDER BY i.Investigation_Name  
+            """;
+            */
+
+            string query = """
+                              SELECT
+                                t.Test_Name AS Название,
+                                COUNT(CASE WHEN r.Department = 17 THEN rt.Test END) AS Консультативное,
+                                COUNT(CASE WHEN r.Department IN (29, 30, 31, 69761, 69762, 69763, 69764) THEN rt.Test END) AS РП,
+                                COUNT(CASE WHEN r.Department NOT IN (17, 29, 30, 31, 69761, 69762, 69763, 69764) THEN rt.Test END) AS Стационар
+                              FROM Request.Request_Test rt
+                              JOIN Request.Request r ON r.Request_ID = rt.Request
+                              JOIN Test.Test t ON t.Test_ID = rt.Test
+                              WHERE rt.Test IN (481, 482, 483, 484, 485)
+                              AND EXISTS (SELECT 1 FROM Request.Request_Status rs 
+                                WHERE rs.Request = rt.Request AND rs.Status = 7 
+                                AND rs.Req_Status_Chg_Date >= @StartDate_ AND rs.Req_Status_Chg_Date <  DATEADD(DAY, 1, @EndDate_))
+                                AND rt.Validation_Date IS NOT NULL
+                              GROUP BY t.Test_ID, t.Test_Name
+                              ORDER BY t.Test_Name;  
             """;
 
             using (SqlConnection connection = new SqlConnection(myeloConnectionString))
