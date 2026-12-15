@@ -39,6 +39,13 @@
     "mail_subject": "Отчет по невыполненным исследованиям (КДЛ)",
     "mail_body": "Отчет по невыполненным исследованиям (КДЛ)"
   },
+  "StaffWorkload": {
+    "emailsTo": [
+      "anton.petuhov@dgoi.ru"
+    ],
+    "mail_subject": "Отчет по нагрузке сотрудников (КДЛ)",
+    "mail_body": "Отчет по нагрузке сотрудников лаборатории КДЛ"
+  },
   "BoneMarrow_test": {
     "emailsTo": [
       "anton.petuhov@dgoi.ru"

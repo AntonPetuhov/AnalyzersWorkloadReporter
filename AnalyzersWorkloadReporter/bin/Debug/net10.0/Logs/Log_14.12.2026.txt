@@ -1,0 +1,132 @@
+14.12.2026 16:58:31: Служба формирования отчетов запущена
+14.12.2026 16:58:31: Отчет по нагрузке сотрудников. Первый запуск запланирован на 2026-12-14 17:00:00
+14.12.2026 17:00:00: Вызов отчёта с датами: 2026-12-13 00:00:00 - 2026-12-13 23:59:59
+14.12.2026 17:00:00: Ежедневный запуск отчёта в 14.12.2026 17:00:00
+14.12.2026 17:00:00: Начало формирования отчета по нагрузке нагрузке сотрудников КДЛ. Дата формирования: 14.12.2026 17:00:00
+14.12.2026 17:00:00: Период отчёта С: 13.12.2026 По: 13.12.2026
+14.12.2026 17:00:00: Получение данных из БД...
+14.12.2026 17:00:00: Получение данных по нагрузке сотрудников
+14.12.2026 17:00:00:                 WITH ServiceItems AS (
+    SELECT
+        RID, inv, inv_name,
+        MAX(OperatorName)   AS OperatorName,
+        MIN(ArrivalDate)    AS ArrivalDate,
+        MAX(ValidationDate) AS ValidationDate
+    FROM KDLReportView
+    WHERE ValidationDate >= @StartDate
+      AND ValidationDate <  DATEADD(DAY, 1, @EndDate)
+      AND inv IS NOT NULL
+      AND inv_name IS NOT NULL
+      AND ArrivalDate IS NOT NULL
+    GROUP BY RID, inv, inv_name
+),
+TestItems AS (
+    SELECT
+        RID, test_code, test_name,
+        MAX(OperatorName)   AS OperatorName,
+        MIN(ArrivalDate)    AS ArrivalDate,
+        MAX(ValidationDate) AS ValidationDate
+    FROM KDLReportView
+    WHERE ValidationDate >= @StartDate
+      AND ValidationDate <  DATEADD(DAY, 1, @EndDate)
+      AND inv IS NULL
+      AND inv_name IS NULL
+      AND ArrivalDate IS NOT NULL
+    GROUP BY RID, test_code, test_name
+)
+SELECT
+    CAST(ValidationDate AS DATE)                            AS Date,
+    ISNULL(OperatorName, N'Не указан')                      AS OperatorName,
+    N'Услуга'                                               AS ItemType,
+    CONCAT(CAST(inv AS NVARCHAR(50)), N' - ', inv_name)     AS ItemName,
+    COUNT(*)                                                AS [Count],
+    ROUND(AVG(CAST(DATEDIFF(SECOND, ArrivalDate, ValidationDate) AS FLOAT)) / 60.0, 0) AS AvgDurationMinutes
+FROM ServiceItems
+GROUP BY CAST(ValidationDate AS DATE),
+         ISNULL(OperatorName, N'Не указан'),
+         inv,
+         inv_name
+UNION ALL
+SELECT
+    CAST(ValidationDate AS DATE)                            AS Date,
+    ISNULL(OperatorName, N'Не указан')                      AS OperatorName,
+    N'Тест'                                                 AS ItemType,
+    test_name                                               AS ItemName,
+    COUNT(*)                                                AS [Count],
+    ROUND(AVG(CAST(DATEDIFF(SECOND, ArrivalDate, ValidationDate) AS FLOAT)) / 60.0, 0) AS AvgDurationMinutes
+FROM TestItems
+GROUP BY CAST(ValidationDate AS DATE),
+         ISNULL(OperatorName, N'Не указан'),
+         test_name
+ORDER BY Date, OperatorName, ItemType, ItemName;
+14.12.2026 17:00:29: Получено строк: 526
+14.12.2026 17:00:29: Формирование Excel отчета...
+14.12.2026 17:00:30: Отправка отчета на почту.
+14.12.2026 17:00:30: Отправка файла C:\Users\anton.petuhov.FCCHO-MOSCOW\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\bin\Debug\net10.0\Отчёт по нагрузке сотрудников с 13.12.2026 по 13.12.2026.xlsx на почту anton.petuhov@dgoi.ru
+14.12.2026 17:00:31: Следующий запуск отчёта в 2026-12-15 17:00
+14.12.2026 17:16:01: Служба формирования отчетов запущена
+14.12.2026 17:16:01: Отчет по нагрузке сотрудников. Первый запуск запланирован на 2026-12-14 17:17:00
+14.12.2026 17:17:00: Вызов отчёта с датами: 2026-12-13 00:00:00 - 2026-12-13 23:59:59
+14.12.2026 17:17:00: Ежедневный запуск отчёта в 14.12.2026 17:17:00
+14.12.2026 17:17:00: Начало формирования отчета по нагрузке сотрудников КДЛ. Дата формирования: 14.12.2026 17:17:00
+14.12.2026 17:17:00: Период отчёта С: 13.12.2026 По: 13.12.2026
+14.12.2026 17:17:00: Получение данных из БД...
+14.12.2026 17:17:00: Получение данных по нагрузке сотрудников
+14.12.2026 17:17:00: WITH ServiceItems AS (
+    SELECT
+        RID, inv, inv_name,
+        MAX(OperatorName)   AS OperatorName,
+        MIN(ArrivalDate)    AS ArrivalDate,
+        MAX(ValidationDate) AS ValidationDate
+    FROM KDLReportView
+    WHERE ValidationDate >= @StartDate
+      AND ValidationDate <  DATEADD(DAY, 1, @EndDate)
+      AND inv IS NOT NULL
+      AND inv_name IS NOT NULL
+      AND ArrivalDate IS NOT NULL
+    GROUP BY RID, inv, inv_name
+),
+TestItems AS (
+    SELECT
+        RID, test_code, test_name,
+        MAX(OperatorName)   AS OperatorName,
+        MIN(ArrivalDate)    AS ArrivalDate,
+        MAX(ValidationDate) AS ValidationDate
+    FROM KDLReportView
+    WHERE ValidationDate >= @StartDate
+      AND ValidationDate <  DATEADD(DAY, 1, @EndDate)
+      AND inv IS NULL
+      AND inv_name IS NULL
+      AND ArrivalDate IS NOT NULL
+    GROUP BY RID, test_code, test_name
+)
+SELECT
+    CAST(ValidationDate AS DATE)                            AS Date,
+    ISNULL(OperatorName, N'Не указан')                      AS OperatorName,
+    N'Услуга'                                               AS ItemType,
+    CONCAT(CAST(inv AS NVARCHAR(50)), N' - ', inv_name)     AS ItemName,
+    COUNT(*)                                                AS [Count],
+    ROUND(AVG(CAST(DATEDIFF(SECOND, ArrivalDate, ValidationDate) AS FLOAT)) / 60.0, 0) AS AvgDurationMinutes
+FROM ServiceItems
+GROUP BY CAST(ValidationDate AS DATE),
+         ISNULL(OperatorName, N'Не указан'),
+         inv,
+         inv_name
+UNION ALL
+SELECT
+    CAST(ValidationDate AS DATE)                            AS Date,
+    ISNULL(OperatorName, N'Не указан')                      AS OperatorName,
+    N'Тест'                                                 AS ItemType,
+    test_name                                               AS ItemName,
+    COUNT(*)                                                AS [Count],
+    ROUND(AVG(CAST(DATEDIFF(SECOND, ArrivalDate, ValidationDate) AS FLOAT)) / 60.0, 0) AS AvgDurationMinutes
+FROM TestItems
+GROUP BY CAST(ValidationDate AS DATE),
+         ISNULL(OperatorName, N'Не указан'),
+         test_name
+ORDER BY Date, OperatorName, ItemType, ItemName;
+14.12.2026 17:17:20: Получено строк: 526
+14.12.2026 17:17:20: Формирование Excel отчета...
+14.12.2026 17:17:21: Отправка отчета на почту.
+14.12.2026 17:17:21: Отправка файла C:\Users\anton.petuhov.FCCHO-MOSCOW\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\bin\Debug\net10.0\Отчёт по нагрузке сотрудников с 13.12.2026 по 13.12.2026.xlsx на почту anton.petuhov@dgoi.ru
+14.12.2026 17:17:22: Следующий запуск отчёта в 2026-12-15 17:17

@@ -1,0 +1,436 @@
+15.12.2026 10:32:50: Служба формирования отчетов запущена
+15.12.2026 10:32:50: Отчет по нагрузке сотрудников. Первый запуск запланирован на 2026-12-15 10:34:00
+15.12.2026 10:34:00: Вызов отчёта с датами: 2026-12-14 00:00:00 - 2026-12-14 23:59:59
+15.12.2026 10:34:00: Ежедневный запуск отчёта в 15.12.2026 10:34:00
+15.12.2026 10:34:00: Начало формирования отчета по нагрузке сотрудников КДЛ. Дата формирования: 15.12.2026 10:34:00
+15.12.2026 10:34:00: Период отчёта С: 14.12.2026 По: 14.12.2026
+15.12.2026 10:34:00: Получение данных из БД...
+15.12.2026 10:34:00: Получение данных по нагрузке сотрудников
+15.12.2026 10:34:00: WITH ServiceItems AS (
+    SELECT
+        RID, inv, inv_name,
+        MAX(OperatorName)   AS OperatorName,
+        MIN(ArrivalDate)    AS ArrivalDate,
+        MAX(ValidationDate) AS ValidationDate
+    FROM KDLReportView
+    WHERE ValidationDate >= @StartDate
+      AND ValidationDate <  DATEADD(DAY, 1, @EndDate)
+      AND inv IS NOT NULL
+      AND inv_name IS NOT NULL
+      AND ArrivalDate IS NOT NULL
+    GROUP BY RID, inv, inv_name
+),
+TestItems AS (
+    SELECT
+        RID, test_code, test_name,
+        MAX(OperatorName)   AS OperatorName,
+        MIN(ArrivalDate)    AS ArrivalDate,
+        MAX(ValidationDate) AS ValidationDate
+    FROM KDLReportView
+    WHERE ValidationDate >= @StartDate
+      AND ValidationDate <  DATEADD(DAY, 1, @EndDate)
+      AND inv IS NULL
+      AND inv_name IS NULL
+      AND ArrivalDate IS NOT NULL
+    GROUP BY RID, test_code, test_name
+)
+SELECT
+    CAST(ValidationDate AS DATE)                            AS Date,
+    ISNULL(OperatorName, N'Не указан')                      AS OperatorName,
+    N'Услуга'                                               AS ItemType,
+    CONCAT(CAST(inv AS NVARCHAR(50)), N' - ', inv_name)     AS ItemName,
+    COUNT(*)                                                AS [Count],
+    ROUND(AVG(CAST(DATEDIFF(SECOND, ArrivalDate, ValidationDate) AS FLOAT)) / 60.0, 0) AS AvgDurationMinutes
+FROM ServiceItems
+GROUP BY CAST(ValidationDate AS DATE),
+         ISNULL(OperatorName, N'Не указан'),
+         inv,
+         inv_name
+UNION ALL
+SELECT
+    CAST(ValidationDate AS DATE)                            AS Date,
+    ISNULL(OperatorName, N'Не указан')                      AS OperatorName,
+    N'Тест'                                                 AS ItemType,
+    test_name                                               AS ItemName,
+    COUNT(*)                                                AS [Count],
+    ROUND(AVG(CAST(DATEDIFF(SECOND, ArrivalDate, ValidationDate) AS FLOAT)) / 60.0, 0) AS AvgDurationMinutes
+FROM TestItems
+GROUP BY CAST(ValidationDate AS DATE),
+         ISNULL(OperatorName, N'Не указан'),
+         test_name
+ORDER BY Date, OperatorName, ItemType, ItemName;
+15.12.2026 10:34:31: Ошибка при формировании отчёта по нагрузке сотрудников: Microsoft.Data.SqlClient.SqlException (0x80131904): Время ожидания выполнения истекло. Время ожидания истекло до завершения операции, или сервер не отвечает.
+Операция отменена пользователем.
+ ---> System.ComponentModel.Win32Exception (258): Время ожидания операции истекло.
+   at Microsoft.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at Microsoft.Data.SqlClient.Connection.SqlConnectionInternal.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at Microsoft.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, SqlCommand command, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at Microsoft.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at Microsoft.Data.SqlClient.SqlDataReader.TryConsumeMetaData()
+   at Microsoft.Data.SqlClient.SqlDataReader.get_MetaData()
+   at Microsoft.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString, Boolean isInternal, Boolean forDescribeParameterEncryption, Boolean shouldCacheForAlwaysEncrypted)
+   at Microsoft.Data.SqlClient.SqlCommand.RunExecuteReaderTds(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, Boolean isAsync, Int32 timeout, Task& task, Boolean asyncWrite, Boolean isRetry, SqlDataReader ds, Boolean describeParameterEncryptionRequest)
+   at Microsoft.Data.SqlClient.SqlCommand.RunExecuteReader(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, TaskCompletionSource`1 completion, Int32 timeout, Task& executeTask, Boolean& usedCache, Boolean asyncWrite, Boolean isRetry, String method)
+   at Microsoft.Data.SqlClient.SqlCommand.RunExecuteReader(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, String method)
+   at Microsoft.Data.SqlClient.SqlCommand.ExecuteReader(CommandBehavior behavior)
+   at Microsoft.Data.SqlClient.SqlCommand.ExecuteReader()
+   at AnalyzersWorkloadReporter.StaffWorkloadReporter.GetDataFromDB(DateTime startDate, DateTime endDate) in C:\Users\anton.petuhov.FCCHO-MOSCOW\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\StaffWorkloadReporter.cs:line 151
+   at AnalyzersWorkloadReporter.StaffWorkloadReporter.GenerateReportAsync(DateTime startDate, DateTime endDate) in C:\Users\anton.petuhov.FCCHO-MOSCOW\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\StaffWorkloadReporter.cs:line 46
+ClientConnectionId:b8367ad3-44a9-4a97-80cd-2414cecba91c
+Error Number: -2, State: 0, Class: 11
+15.12.2026 10:34:31: Следующий запуск отчёта в 2026-12-16 10:34
+15.12.2026 10:47:08: Служба формирования отчетов запущена
+15.12.2026 10:47:08: Отчет по нагрузке сотрудников. Первый запуск запланирован на 2026-12-15 10:48:00
+15.12.2026 10:48:00: Вызов отчёта с датами: 2026-12-14 00:00:00 - 2026-12-14 23:59:59
+15.12.2026 10:48:00: Ежедневный запуск отчёта в 15.12.2026 10:48:00
+15.12.2026 10:48:00: Начало формирования отчета по нагрузке сотрудников КДЛ. Дата формирования: 15.12.2026 10:48:00
+15.12.2026 10:48:00: Период отчёта С: 14.12.2026 По: 14.12.2026
+15.12.2026 10:48:00: Получение данных из БД...
+15.12.2026 10:48:00: Получение данных по нагрузке сотрудников
+15.12.2026 10:48:00: WITH ServiceItems AS (
+    SELECT
+        RID, inv, inv_name,
+        MAX(OperatorName)   AS OperatorName,
+        MIN(ArrivalDate)    AS ArrivalDate,
+        MAX(ValidationDate) AS ValidationDate
+    FROM KDLReportView
+    WHERE ValidationDate >= @StartDate
+      --AND ValidationDate <  DATEADD(DAY, 1, @EndDate)
+      AND ValidationDate <= @EndDate
+      AND inv IS NOT NULL
+      AND inv_name IS NOT NULL
+      AND ArrivalDate IS NOT NULL
+    GROUP BY RID, inv, inv_name
+),
+TestItems AS (
+    SELECT
+        RID, test_code, test_name,
+        MAX(OperatorName)   AS OperatorName,
+        MIN(ArrivalDate)    AS ArrivalDate,
+        MAX(ValidationDate) AS ValidationDate
+    FROM KDLReportView
+    WHERE ValidationDate >= @StartDate
+      --AND ValidationDate <  DATEADD(DAY, 1, @EndDate)
+      AND ValidationDate <= @EndDate
+      AND inv IS NULL
+      AND inv_name IS NULL
+      AND ArrivalDate IS NOT NULL
+    GROUP BY RID, test_code, test_name
+)
+SELECT
+    CAST(ValidationDate AS DATE)                            AS Date,
+    ISNULL(OperatorName, N'Не указан')                      AS OperatorName,
+    N'Услуга'                                               AS ItemType,
+    CONCAT(CAST(inv AS NVARCHAR(50)), N' - ', inv_name)     AS ItemName,
+    COUNT(*)                                                AS [Count],
+    ROUND(AVG(CAST(DATEDIFF(SECOND, ArrivalDate, ValidationDate) AS FLOAT)) / 60.0, 0) AS AvgDurationMinutes
+FROM ServiceItems
+GROUP BY CAST(ValidationDate AS DATE),
+         ISNULL(OperatorName, N'Не указан'),
+         inv,
+         inv_name
+UNION ALL
+SELECT
+    CAST(ValidationDate AS DATE)                            AS Date,
+    ISNULL(OperatorName, N'Не указан')                      AS OperatorName,
+    N'Тест'                                                 AS ItemType,
+    test_name                                               AS ItemName,
+    COUNT(*)                                                AS [Count],
+    ROUND(AVG(CAST(DATEDIFF(SECOND, ArrivalDate, ValidationDate) AS FLOAT)) / 60.0, 0) AS AvgDurationMinutes
+FROM TestItems
+GROUP BY CAST(ValidationDate AS DATE),
+         ISNULL(OperatorName, N'Не указан'),
+         test_name
+ORDER BY Date, OperatorName, ItemType, ItemName;
+15.12.2026 10:48:19: Получено строк: 409
+15.12.2026 10:48:19: Формирование Excel отчета...
+15.12.2026 10:48:21: Отправка отчета на почту.
+15.12.2026 10:48:21: Отправка файла C:\Users\anton.petuhov.FCCHO-MOSCOW\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\bin\Debug\net10.0\Отчёт по нагрузке сотрудников с 14.12.2026 по 14.12.2026.xlsx на почту anton.petuhov@dgoi.ru
+15.12.2026 10:48:21: Следующий запуск отчёта в 2026-12-16 10:48
+15.12.2026 11:18:24: Служба формирования отчетов запущена
+15.12.2026 11:18:25: Отчет по нагрузке сотрудников. Первый запуск запланирован на 2026-12-15 11:20:00
+15.12.2026 11:20:00: Вызов отчёта с датами: 2026-12-14 00:00:00 - 2026-12-14 23:59:59
+15.12.2026 11:20:00: Ежедневный запуск отчёта в 15.12.2026 11:20:00
+15.12.2026 11:20:00: Начало формирования отчета по нагрузке сотрудников КДЛ. Дата формирования: 15.12.2026 11:20:00
+15.12.2026 11:20:00: Период отчёта С: 14.12.2026 По: 14.12.2026
+15.12.2026 11:20:00: Получение данных из БД...
+15.12.2026 11:20:00: Получение данных по нагрузке сотрудников
+15.12.2026 11:20:00: WITH ServiceItems AS (
+    SELECT
+        RID, inv, inv_name,
+        MAX(OperatorName)   AS OperatorName,
+        MIN(ArrivalDate)    AS ArrivalDate,
+        MAX(ValidationDate) AS ValidationDate
+    FROM KDLReportView
+    WHERE ValidationDate >= @StartDate
+      --AND ValidationDate <  DATEADD(DAY, 1, @EndDate)
+      AND ValidationDate <= @EndDate
+      AND inv IS NOT NULL
+      AND inv_name IS NOT NULL
+      AND ArrivalDate IS NOT NULL
+    GROUP BY RID, inv, inv_name
+),
+TestItems AS (
+    SELECT
+        RID, test_code, test_name,
+        MAX(OperatorName)   AS OperatorName,
+        MIN(ArrivalDate)    AS ArrivalDate,
+        MAX(ValidationDate) AS ValidationDate
+    FROM KDLReportView
+    WHERE ValidationDate >= @StartDate
+      --AND ValidationDate <  DATEADD(DAY, 1, @EndDate)
+      AND ValidationDate <= @EndDate
+      AND inv IS NULL
+      AND inv_name IS NULL
+      AND test_code NOT IN ('ГЕМ_КОМ')
+      AND ArrivalDate IS NOT NULL
+    GROUP BY RID, test_code, test_name
+)
+SELECT
+    CAST(ValidationDate AS DATE)                            AS Date,
+    ISNULL(OperatorName, N'Не указан')                      AS OperatorName,
+    N'Услуга'                                               AS ItemType,
+    CONCAT(CAST(inv AS NVARCHAR(50)), N' - ', inv_name)     AS ItemName,
+    COUNT(*)                                                AS [Count],
+    ROUND(AVG(CAST(DATEDIFF(SECOND, ArrivalDate, ValidationDate) AS FLOAT)) / 60.0, 0) AS AvgDurationMinutes
+FROM ServiceItems
+GROUP BY CAST(ValidationDate AS DATE),
+         ISNULL(OperatorName, N'Не указан'),
+         inv,
+         inv_name
+UNION ALL
+SELECT
+    CAST(ValidationDate AS DATE)                            AS Date,
+    ISNULL(OperatorName, N'Не указан')                      AS OperatorName,
+    N'Тест'                                                 AS ItemType,
+    test_name                                               AS ItemName,
+    COUNT(*)                                                AS [Count],
+    ROUND(AVG(CAST(DATEDIFF(SECOND, ArrivalDate, ValidationDate) AS FLOAT)) / 60.0, 0) AS AvgDurationMinutes
+FROM TestItems
+GROUP BY CAST(ValidationDate AS DATE),
+         ISNULL(OperatorName, N'Не указан'),
+         test_name
+ORDER BY Date, OperatorName, ItemType, ItemName;
+15.12.2026 11:20:30: Ошибка при формировании отчёта по нагрузке сотрудников: Microsoft.Data.SqlClient.SqlException (0x80131904): Время ожидания выполнения истекло. Время ожидания истекло до завершения операции, или сервер не отвечает.
+Операция отменена пользователем.
+ ---> System.ComponentModel.Win32Exception (258): Время ожидания операции истекло.
+   at Microsoft.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at Microsoft.Data.SqlClient.Connection.SqlConnectionInternal.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at Microsoft.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, SqlCommand command, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at Microsoft.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at Microsoft.Data.SqlClient.SqlDataReader.TryConsumeMetaData()
+   at Microsoft.Data.SqlClient.SqlDataReader.get_MetaData()
+   at Microsoft.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString, Boolean isInternal, Boolean forDescribeParameterEncryption, Boolean shouldCacheForAlwaysEncrypted)
+   at Microsoft.Data.SqlClient.SqlCommand.RunExecuteReaderTds(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, Boolean isAsync, Int32 timeout, Task& task, Boolean asyncWrite, Boolean isRetry, SqlDataReader ds, Boolean describeParameterEncryptionRequest)
+   at Microsoft.Data.SqlClient.SqlCommand.RunExecuteReader(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, TaskCompletionSource`1 completion, Int32 timeout, Task& executeTask, Boolean& usedCache, Boolean asyncWrite, Boolean isRetry, String method)
+   at Microsoft.Data.SqlClient.SqlCommand.RunExecuteReader(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, String method)
+   at Microsoft.Data.SqlClient.SqlCommand.ExecuteReader(CommandBehavior behavior)
+   at Microsoft.Data.SqlClient.SqlCommand.ExecuteReader()
+   at AnalyzersWorkloadReporter.StaffWorkloadReporter.GetDataFromDB(DateTime startDate, DateTime endDate) in C:\Users\anton.petuhov.FCCHO-MOSCOW\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\StaffWorkloadReporter.cs:line 154
+   at AnalyzersWorkloadReporter.StaffWorkloadReporter.GenerateReportAsync(DateTime startDate, DateTime endDate) in C:\Users\anton.petuhov.FCCHO-MOSCOW\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\StaffWorkloadReporter.cs:line 46
+ClientConnectionId:29f99768-8005-43eb-841c-478631f4410b
+Error Number: -2, State: 0, Class: 11
+15.12.2026 11:20:30: Следующий запуск отчёта в 2026-12-16 11:20
+15.12.2026 11:53:11: Служба формирования отчетов запущена
+15.12.2026 11:53:11: Отчет по нагрузке сотрудников. Первый запуск запланирован на 2026-12-15 11:54:00
+15.12.2026 11:54:00: Вызов отчёта с датами: 2026-12-14 00:00:00 - 2026-12-14 23:59:59
+15.12.2026 11:54:00: Ежедневный запуск отчёта в 15.12.2026 11:54:00
+15.12.2026 11:54:00: Начало формирования отчета по нагрузке сотрудников КДЛ. Дата формирования: 15.12.2026 11:54:00
+15.12.2026 11:54:00: Период отчёта С: 14.12.2026 По: 14.12.2026
+15.12.2026 11:54:00: Получение данных из БД...
+15.12.2026 11:54:00: Получение данных по нагрузке сотрудников
+15.12.2026 11:54:00:                 WITH Aggregated AS (
+    SELECT
+        RID,
+        CASE WHEN inv IS NOT NULL AND inv_name IS NOT NULL THEN 1 ELSE 0 END AS IsService,
+        CASE WHEN inv IS NOT NULL AND inv_name IS NOT NULL THEN inv ELSE test_code END AS ItemKey,
+        CASE WHEN inv IS NOT NULL AND inv_name IS NOT NULL THEN inv_name ELSE test_name END AS ItemName,
+        MAX(OperatorName)   AS OperatorName,
+        MIN(ArrivalDate)    AS ArrivalDate,
+        MAX(ValidationDate) AS ValidationDate
+    FROM KDLReportView
+    WHERE ValidationDate >= @StartDate
+      AND ValidationDate <= @EndDate              -- было < DATEADD(DAY, 1, @EndDate), из-за чего цеплялся сегодняшний день
+      AND ArrivalDate IS NOT NULL
+      AND ( (inv IS NOT NULL AND inv_name IS NOT NULL)
+            OR (inv IS NULL AND inv_name IS NULL) )
+    GROUP BY RID, IsService, ItemKey, ItemName
+)
+SELECT
+    CAST(ValidationDate AS DATE) AS Date,
+    ISNULL(OperatorName, N'Не указан') AS OperatorName,
+    CASE IsService WHEN 1 THEN N'Услуга' ELSE N'Тест' END AS ItemType,
+    CASE IsService
+         WHEN 1 THEN CONCAT(CAST(ItemKey AS NVARCHAR(50)), N' - ', ItemName)
+         ELSE ItemName
+    END AS ItemName,
+    COUNT(*) AS [Count],
+    ROUND(AVG(CAST(DATEDIFF(SECOND, ArrivalDate, ValidationDate) AS FLOAT)) / 60.0, 0) AS AvgDurationMinutes
+FROM Aggregated
+GROUP BY
+    CAST(ValidationDate AS DATE),
+    ISNULL(OperatorName, N'Не указан'),
+    IsService,
+    CASE IsService
+         WHEN 1 THEN CONCAT(CAST(ItemKey AS NVARCHAR(50)), N' - ', ItemName)
+         ELSE ItemName
+    END
+ORDER BY Date, OperatorName, ItemType, ItemName;
+15.12.2026 11:54:00: Ошибка при формировании отчёта по нагрузке сотрудников: Microsoft.Data.SqlClient.SqlException (0x80131904): Invalid column name 'IsService'.
+Invalid column name 'ItemKey'.
+Invalid column name 'ItemName'.
+   at Microsoft.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at Microsoft.Data.SqlClient.Connection.SqlConnectionInternal.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at Microsoft.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, SqlCommand command, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at Microsoft.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at Microsoft.Data.SqlClient.SqlDataReader.TryConsumeMetaData()
+   at Microsoft.Data.SqlClient.SqlDataReader.get_MetaData()
+   at Microsoft.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString, Boolean isInternal, Boolean forDescribeParameterEncryption, Boolean shouldCacheForAlwaysEncrypted)
+   at Microsoft.Data.SqlClient.SqlCommand.RunExecuteReaderTds(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, Boolean isAsync, Int32 timeout, Task& task, Boolean asyncWrite, Boolean isRetry, SqlDataReader ds, Boolean describeParameterEncryptionRequest)
+   at Microsoft.Data.SqlClient.SqlCommand.RunExecuteReader(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, TaskCompletionSource`1 completion, Int32 timeout, Task& executeTask, Boolean& usedCache, Boolean asyncWrite, Boolean isRetry, String method)
+   at Microsoft.Data.SqlClient.SqlCommand.RunExecuteReader(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, String method)
+   at Microsoft.Data.SqlClient.SqlCommand.ExecuteReader(CommandBehavior behavior)
+   at Microsoft.Data.SqlClient.SqlCommand.ExecuteReader()
+   at AnalyzersWorkloadReporter.StaffWorkloadReporter.GetDataFromDB(DateTime startDate, DateTime endDate) in C:\Users\anton.petuhov.FCCHO-MOSCOW\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\StaffWorkloadReporter.cs:line 197
+   at AnalyzersWorkloadReporter.StaffWorkloadReporter.GenerateReportAsync(DateTime startDate, DateTime endDate) in C:\Users\anton.petuhov.FCCHO-MOSCOW\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\StaffWorkloadReporter.cs:line 46
+ClientConnectionId:afe59e0f-ce1b-4304-82a1-2953e2ddd360
+Error Number: 207, State: 1, Class: 16
+15.12.2026 11:54:00: Следующий запуск отчёта в 2026-12-16 11:54
+15.12.2026 11:57:47: Служба формирования отчетов запущена
+15.12.2026 11:57:47: Отчет по нагрузке сотрудников. Первый запуск запланирован на 2026-12-15 11:59:00
+15.12.2026 11:59:00: Вызов отчёта с датами: 2026-12-14 00:00:00 - 2026-12-14 23:59:59
+15.12.2026 11:59:00: Ежедневный запуск отчёта в 15.12.2026 11:59:00
+15.12.2026 11:59:00: Начало формирования отчета по нагрузке сотрудников КДЛ. Дата формирования: 15.12.2026 11:59:00
+15.12.2026 11:59:00: Период отчёта С: 14.12.2026 По: 14.12.2026
+15.12.2026 11:59:00: Получение данных из БД...
+15.12.2026 11:59:00: Получение данных по нагрузке сотрудников
+15.12.2026 11:59:00: WITH ServiceItems AS (
+    SELECT
+        RID, inv, inv_name,
+        MAX(OperatorName)   AS OperatorName,
+        MIN(ArrivalDate)    AS ArrivalDate,
+        MAX(ValidationDate) AS ValidationDate
+    FROM KDLReportView
+    WHERE ValidationDate >= @StartDate
+      --AND ValidationDate <  DATEADD(DAY, 1, @EndDate)
+      AND ValidationDate <= @EndDate
+      AND inv IS NOT NULL
+      AND inv_name IS NOT NULL
+      AND ArrivalDate IS NOT NULL
+    GROUP BY RID, inv, inv_name
+),
+TestItems AS (
+    SELECT
+        RID, test_code, test_name,
+        MAX(OperatorName)   AS OperatorName,
+        MIN(ArrivalDate)    AS ArrivalDate,
+        MAX(ValidationDate) AS ValidationDate
+    FROM KDLReportView
+    WHERE ValidationDate >= @StartDate
+      --AND ValidationDate <  DATEADD(DAY, 1, @EndDate)
+      AND ValidationDate <= @EndDate
+      AND inv IS NULL
+      AND inv_name IS NULL
+      AND test_code NOT IN ('ГЕМ_КОМ')
+      AND ArrivalDate IS NOT NULL
+    GROUP BY RID, test_code, test_name
+)
+SELECT
+    CAST(ValidationDate AS DATE)                            AS Date,
+    ISNULL(OperatorName, N'Не указан')                      AS OperatorName,
+    N'Услуга'                                               AS ItemType,
+    CONCAT(CAST(inv AS NVARCHAR(50)), N' - ', inv_name)     AS ItemName,
+    COUNT(*)                                                AS [Count],
+    ROUND(AVG(CAST(DATEDIFF(SECOND, ArrivalDate, ValidationDate) AS FLOAT)) / 60.0, 0) AS AvgDurationMinutes
+FROM ServiceItems
+GROUP BY CAST(ValidationDate AS DATE),
+         ISNULL(OperatorName, N'Не указан'),
+         inv,
+         inv_name
+UNION ALL
+SELECT
+    CAST(ValidationDate AS DATE)                            AS Date,
+    ISNULL(OperatorName, N'Не указан')                      AS OperatorName,
+    N'Тест'                                                 AS ItemType,
+    test_name                                               AS ItemName,
+    COUNT(*)                                                AS [Count],
+    ROUND(AVG(CAST(DATEDIFF(SECOND, ArrivalDate, ValidationDate) AS FLOAT)) / 60.0, 0) AS AvgDurationMinutes
+FROM TestItems
+GROUP BY CAST(ValidationDate AS DATE),
+         ISNULL(OperatorName, N'Не указан'),
+         test_name
+ORDER BY Date, OperatorName, ItemType, ItemName;
+15.12.2026 11:59:21: Получено строк: 402
+15.12.2026 11:59:21: Формирование Excel отчета...
+15.12.2026 11:59:22: Отправка отчета на почту.
+15.12.2026 11:59:22: Отправка файла C:\Users\anton.petuhov.FCCHO-MOSCOW\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\bin\Debug\net10.0\Отчёт по нагрузке сотрудников с 14.12.2026 по 14.12.2026.xlsx на почту anton.petuhov@dgoi.ru
+15.12.2026 11:59:23: Следующий запуск отчёта в 2026-12-16 11:59
+15.12.2026 12:16:19: Служба формирования отчетов запущена
+15.12.2026 12:16:19: Отчет по нагрузке сотрудников. Первый запуск запланирован на 2026-12-15 12:18:00
+15.12.2026 12:18:00: Вызов отчёта с датами: 2026-12-14 00:00:00 - 2026-12-14 23:59:59
+15.12.2026 12:18:00: Ежедневный запуск отчёта в 15.12.2026 12:18:00
+15.12.2026 12:18:00: Начало формирования отчета по нагрузке сотрудников КДЛ. Дата формирования: 15.12.2026 12:18:00
+15.12.2026 12:18:00: Период отчёта С: 14.12.2026 По: 14.12.2026
+15.12.2026 12:18:00: Получение данных из БД...
+15.12.2026 12:18:00: Получение данных по нагрузке сотрудников
+15.12.2026 12:18:00: WITH ServiceItems AS (
+    SELECT
+        RID, inv, inv_name,
+        MAX(OperatorName)   AS OperatorName,
+        MIN(ArrivalDate)    AS ArrivalDate,
+        MAX(ValidationDate) AS ValidationDate
+    FROM KDLReportView
+    WHERE ValidationDate >= @StartDate
+      --AND ValidationDate <  DATEADD(DAY, 1, @EndDate)
+      AND ValidationDate <= @EndDate
+      AND inv IS NOT NULL
+      AND inv_name IS NOT NULL
+      AND ArrivalDate IS NOT NULL
+    GROUP BY RID, inv, inv_name
+),
+TestItems AS (
+    SELECT
+        RID, test_code, test_name,
+        MAX(OperatorName)   AS OperatorName,
+        MIN(ArrivalDate)    AS ArrivalDate,
+        MAX(ValidationDate) AS ValidationDate
+    FROM KDLReportView
+    WHERE ValidationDate >= @StartDate
+      --AND ValidationDate <  DATEADD(DAY, 1, @EndDate)
+      AND ValidationDate <= @EndDate
+      AND inv IS NULL
+      AND inv_name IS NULL
+      AND test_code NOT IN ('ГЕМ_КОМ')
+      AND ArrivalDate IS NOT NULL
+    GROUP BY RID, test_code, test_name
+)
+SELECT
+    CAST(ValidationDate AS DATE)                            AS Date,
+    ISNULL(OperatorName, N'Не указан')                      AS OperatorName,
+    N'Услуга'                                               AS ItemType,
+    CONCAT(CAST(inv AS NVARCHAR(50)), N' - ', inv_name)     AS ItemName,
+    COUNT(*)                                                AS [Count],
+    ROUND(AVG(CAST(DATEDIFF(SECOND, ArrivalDate, ValidationDate) AS FLOAT)) / 60.0, 0) AS AvgDurationMinutes
+FROM ServiceItems
+GROUP BY CAST(ValidationDate AS DATE),
+         ISNULL(OperatorName, N'Не указан'),
+         inv,
+         inv_name
+UNION ALL
+SELECT
+    CAST(ValidationDate AS DATE)                            AS Date,
+    ISNULL(OperatorName, N'Не указан')                      AS OperatorName,
+    N'Тест'                                                 AS ItemType,
+    test_name                                               AS ItemName,
+    COUNT(*)                                                AS [Count],
+    ROUND(AVG(CAST(DATEDIFF(SECOND, ArrivalDate, ValidationDate) AS FLOAT)) / 60.0, 0) AS AvgDurationMinutes
+FROM TestItems
+GROUP BY CAST(ValidationDate AS DATE),
+         ISNULL(OperatorName, N'Не указан'),
+         test_name
+ORDER BY Date, OperatorName, ItemType, ItemName;
+15.12.2026 12:18:03: Получено строк: 402
+15.12.2026 12:18:04: Формирование Excel отчета...
+15.12.2026 12:18:05: Отправка отчета на почту.
+15.12.2026 12:18:05: Отправка файла C:\Users\anton.petuhov.FCCHO-MOSCOW\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\bin\Debug\net10.0\Отчёт по нагрузке сотрудников с 14.12.2026 по 14.12.2026.xlsx на почту anton.petuhov@dgoi.ru
+15.12.2026 12:18:05: Следующий запуск отчёта в 2026-12-16 12:18
