@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Text;
+using System.Text.Json;
 
 namespace AnalyzersWorkloadReporter
 {
@@ -17,6 +18,12 @@ namespace AnalyzersWorkloadReporter
         string user = "mielogrammauser";
         string password = "Qw123456";
         string connectionString = "Server=CGM-APP11\\SQLCGMAPP11;Database=KDLPROD;MultipleActiveResultSets=true;TrustServerCertificate=True;";
+        string myeloUser = "ReportUser";
+        string myeloPassword = "Ru123456";
+        string myeloConnectionString = "Server=LIS-DATA\\MSSQL;Database=KdlDB;MultipleActiveResultSets=true;TrustServerCertificate=True;";
+
+        private const string ConfigFileName = "ReportsConfig.json"; // конфигурация цветов для отчета
+
 
         public StaffWorkloadReporter(Logger logger)
         {
@@ -35,6 +42,27 @@ namespace AnalyzersWorkloadReporter
             public double AvgDurationMinutes { get; set; }   // минуты (уже округлено в SQL)
         }
 
+        #region классы конфигурации цветов из JSON
+        private class ReportsConfig
+        {
+            public List<ReportColorConfig> Reports { get; set; } = new();
+        }
+
+        private class ReportColorConfig
+        {
+            public string ReportKey { get; set; }
+            public string DefaultColor { get; set; } = "Green";
+            public List<StaffColorCategory> Categories { get; set; } = new();
+        }
+
+        private class StaffColorCategory
+        {
+            public string Type { get; set; }             // "Doctor" / "LabTechnician"
+            public string Color { get; set; }            // "Red" / "Green"
+            public List<string> Employees { get; set; } = new();
+        }
+        #endregion
+
         public async Task GenerateReportAsync(DateTime startDate, DateTime endDate)
         {
             try
@@ -45,6 +73,16 @@ namespace AnalyzersWorkloadReporter
                 logger.Log("Получение данных из БД...");
                 var records = GetDataFromDB(startDate, endDate);
 
+                // получаем данные из второй БД и сливаем с общей выборкой
+                logger.Log("Получение данных по миелограммам из БД...");
+                var myeloRecords = GetMyeloDataFromDB(startDate, endDate);
+                if (myeloRecords != null && myeloRecords.Count > 0)
+                {
+                    records ??= new List<WorkloadRecord>();
+                    records.AddRange(myeloRecords);
+                    logger.Log($"Добавлено строк: {myeloRecords.Count}. Всего записей в общем отчете: {records.Count}");
+                }
+
                 if (records == null || records.Count == 0)
                 {
                     logger.Log("Нет данных для формирования отчёта.");
@@ -53,6 +91,7 @@ namespace AnalyzersWorkloadReporter
 
                 string fileName = $"Отчёт по нагрузке сотрудников с {startDate:dd.MM.yyyy} по {endDate:dd.MM.yyyy}.xlsx";
                 string filePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, fileName);
+
                 CreateExcelReport(records, filePath);
 
                 logger.Log("Отправка отчета на почту.");
@@ -75,7 +114,6 @@ namespace AnalyzersWorkloadReporter
         }
 
         #region получение данных из БД
-
         private List<WorkloadRecord> GetDataFromDB(DateTime startDate, DateTime endDate)
         {
             var records = new List<WorkloadRecord>();
@@ -189,7 +227,7 @@ namespace AnalyzersWorkloadReporter
                 connection.Open();
                 using (var command = new SqlCommand(query, connection))
                 {
-                    command.CommandTimeout = 60;
+                    command.CommandTimeout = 90;
                     command.Parameters.Add(new SqlParameter("@StartDate", startDate));
                     command.Parameters.Add(new SqlParameter("@EndDate", endDate));
 
@@ -217,6 +255,145 @@ namespace AnalyzersWorkloadReporter
             return records;
         }
 
+        // Получение данных по миелограммам из KdlDB
+        private List<WorkloadRecord> GetMyeloDataFromDB(DateTime startDate, DateTime endDate)
+        {
+            var records = new List<WorkloadRecord>();
+            string connStr = string.Concat(myeloConnectionString, $"User Id={myeloUser};Password={myeloPassword};");
+
+            string query = """
+                WITH Base AS (
+                    SELECT
+                        u.[User_FIO],
+                        u.[User_ID],
+                        i.Investigation_Code + ' ' + i.Investigation_Name AS Investigation,
+                        reg.RegDate,
+                        rs.Req_Status_Chg_Date AS ResultDate
+                    FROM Request.Request_Status rs
+                        OUTER APPLY (
+                            SELECT MAX(rs1.Req_Status_Chg_Date) AS RegDate
+                            FROM Request.Request_Status rs1
+                            WHERE rs1.Request = rs.Request AND rs1.Status = 2
+                        ) reg
+                        LEFT JOIN Request.Request_Investigation ri ON ri.Request = rs.Request
+                        LEFT JOIN Financing.Investigation i       ON ri.Investigation = i.Investigation_ID
+                        LEFT JOIN [User].[User] u                 ON rs.Req_Status_Chg_User = u.User_ID
+                    WHERE rs.Status = 7
+                      AND rs.Current_Status = 1
+                      AND rs.Req_Status_Chg_Date >= @StartDate
+                      AND rs.Req_Status_Chg_Date <= @EndDate
+                )
+                SELECT
+                    CAST(ResultDate AS DATE)                            AS ValidationDate,
+                    [User_FIO],
+                    Investigation,
+                    COUNT(*)                                            AS Request_Count,
+                    AVG(DATEDIFF(MINUTE, RegDate, ResultDate))          AS Avg_TAT_Min
+                FROM Base
+                GROUP BY CAST(ResultDate AS DATE), [User_FIO], Investigation
+                ORDER BY ValidationDate DESC;
+                """;
+
+            try
+            {
+                using (var connection = new SqlConnection(connStr))
+                {
+                    connection.Open();
+                    using (var command = new SqlCommand(query, connection))
+                    {
+                        command.CommandTimeout = 90;
+                        // Те же параметры и в том же формате, что и в основном запросе
+                        command.Parameters.Add(new SqlParameter("@StartDate", startDate));
+                        command.Parameters.Add(new SqlParameter("@EndDate", endDate));
+
+                        logger.Log("Получение данных по миелограммам");
+                        logger.Log(command.CommandText);
+
+                        using (var reader = command.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                records.Add(new WorkloadRecord
+                                {
+                                    Date = reader.GetDateTime(0),
+                                    OperatorName = reader.IsDBNull(1) ? "Не указан" : reader.GetString(1),
+                                    ItemType = "Услуга",                                           
+                                    ItemName = reader.IsDBNull(2) ? "-" : reader.GetString(2),
+                                    Count = reader.IsDBNull(3) ? 0 : Convert.ToInt32(reader.GetValue(3)),
+                                    AvgDurationMinutes = reader.IsDBNull(4) ? 0 : Convert.ToDouble(reader.GetValue(4)) // Avg_TAT_Min
+                                });
+                            }
+                            logger.Log($"Получено строк: {records.Count}");
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                // Не валим весь отчёт, если вторая БД недоступна
+                logger.Log($"Ошибка получения данных миелограммы: {ex}");
+            }
+            return records;
+        }
+        #endregion
+
+        // чтение конфигурации цветов из JSON
+        #region Конфигурация цветов (JSON)
+        private ReportsConfig LoadReportsConfig()
+        {
+            string configPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, ConfigFileName);
+            if (!File.Exists(configPath))
+            {
+                logger.Log($"Файл конфигурации цветов не найден: {configPath}. Используется цвет по умолчанию (зелёный).");
+                return new ReportsConfig();
+            }
+
+            try
+            {
+                string json = File.ReadAllText(configPath);
+                var config = JsonSerializer.Deserialize<ReportsConfig>(json, new JsonSerializerOptions
+                {
+                    PropertyNameCaseInsensitive = true,
+                    ReadCommentHandling = JsonCommentHandling.Skip,
+                    AllowTrailingCommas = true
+                });
+                return config ?? new ReportsConfig();
+            }
+            catch (Exception ex)
+            {
+                logger.Log($"Ошибка чтения файла конфигурации цветов: {ex.Message}");
+                return new ReportsConfig();
+            }
+        }
+
+        private Color GetBlockColor(string operatorName, ReportColorConfig reportConfig, Color defaultColor)
+        {
+            if (reportConfig?.Categories != null)
+            {
+                foreach (var category in reportConfig.Categories)
+                {
+                    if (category?.Employees == null) continue;
+                    if (category.Employees.Any(e =>
+                            string.Equals(e?.Trim(), operatorName?.Trim(), StringComparison.OrdinalIgnoreCase)))
+                    {
+                        return ParseColor(category.Color, defaultColor);
+                    }
+                }
+            }
+            return defaultColor;
+        }
+
+        private Color ParseColor(string colorName, Color defaultColor)
+        {
+            return (colorName ?? string.Empty).Trim().ToLowerInvariant() switch
+            {
+                "red" => Color.FromArgb(255, 200, 200),    // красный — врачи
+                "green" => Color.FromArgb(200, 255, 200),  // зелёный — лаборанты
+                _ => defaultColor
+            };
+        }
+
+
         #endregion
 
         #region формирование отчета excel
@@ -241,26 +418,19 @@ namespace AnalyzersWorkloadReporter
             var dates = data.Select(r => r.Date).Distinct().OrderBy(d => d).ToList();
             var operators = data.Select(r => r.OperatorName).Distinct().OrderBy(o => o).ToList();
 
-            // Палитра цветов для заголовков блоков
-            Color[] blockColors =
-            {
-                Color.FromArgb(255, 200, 200),   // pastel red
-                Color.FromArgb(200, 255, 200),   // pastel green
-                Color.FromArgb(200, 220, 255),   // pastel blue
-                Color.FromArgb(255, 245, 180),   // pastel yellow
-                Color.FromArgb(230, 200, 255),   // pastel purple
-                Color.FromArgb(180, 245, 245)    // pastel cyan
-            };
+            // цвет по JSON - конфигу
+            var config = LoadReportsConfig();
+            var reportConfig = config.Reports?.FirstOrDefault(r =>
+                string.Equals(r.ReportKey, ReportKey, StringComparison.OrdinalIgnoreCase));
+            Color defaultColor = ParseColor(reportConfig?.DefaultColor, Color.FromArgb(200, 255, 200));
 
             int totalCols = 2 + dates.Count + 2; // Тип, Услуга/Тест, dates..., Итого, Среднее
             int currentRow = 1;
-            int opIndex = 0;
 
             foreach (var op in operators)
             {
-                Color blockColor = blockColors[opIndex % blockColors.Length];
-                opIndex++;
-
+                // цвет блока по конфигу(зелёный/ красный)
+                Color blockColor = GetBlockColor(op, reportConfig, defaultColor);
                 Color lightTint = Color.FromArgb(
                     255 - (255 - blockColor.R) / 4,
                     255 - (255 - blockColor.G) / 4,

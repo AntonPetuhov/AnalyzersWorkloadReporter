@@ -158,7 +158,7 @@ namespace AnalyzersWorkloadReporter
         {
             var now = DateTime.Now;
             var scheduledTime = new DateTime(now.Year, now.Month, now.Day, 09, 15, 0);
-            //var scheduledTime = new DateTime(now.Year, now.Month, now.Day, 12, 18, 0);
+            //var scheduledTime = new DateTime(now.Year, now.Month, now.Day, 09, 53, 0);
 
             if (now > scheduledTime)
                 scheduledTime = scheduledTime.AddDays(1);

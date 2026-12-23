@@ -191,3 +191,4 @@ C:\Users\anton.petuhov.FCCHO-MOSCOW\source\repos\AnalyzersWorkloadReporter\Analy
 C:\Users\anton.petuhov.FCCHO-MOSCOW\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\obj\Debug\net10.0\Analyzer.9E0A99AC.Up2Date
 C:\Users\anton.petuhov.FCCHO-MOSCOW\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\obj\Debug\net10.0\AnalyzersWorkloadReporter.genruntimeconfig.cache
 C:\Users\anton.petuhov.FCCHO-MOSCOW\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\obj\Debug\net10.0\ref\AnalyzersWorkloadReporter.dll
+C:\Users\anton.petuhov.FCCHO-MOSCOW\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\bin\Debug\net10.0\ReportsConfig.json

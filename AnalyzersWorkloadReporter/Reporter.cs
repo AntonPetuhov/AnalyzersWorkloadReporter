@@ -49,7 +49,7 @@ namespace AnalyzersWorkloadReporter
             { "ACLTP30",    ("Коагулология",Color.LightGreen) },
             { "ACL750",     ("Коагулология",Color.LightGreen) },
             { "TEG",        ("Коагулология",Color.LightGreen) },
-            { "SYS2000",        ("Коагулология",Color.LightGreen) },
+            { "SYS2000",    ("Коагулология",Color.LightGreen) },
             { "ABL800_1",   ("КЩС, электролиты",Color.LightSeaGreen) },
             { "ABL800_2",   ("КЩС, электролиты",Color.LightSeaGreen) },
             { "ABL800_3",   ("КЩС, электролиты",Color.LightSeaGreen) },

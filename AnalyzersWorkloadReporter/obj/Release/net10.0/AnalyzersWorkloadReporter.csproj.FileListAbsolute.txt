@@ -190,3 +190,4 @@ C:\Users\anton.petuhov.FCCHO-MOSCOW\source\repos\AnalyzersWorkloadReporter\Analy
 C:\Users\anton.petuhov.FCCHO-MOSCOW\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\obj\Release\net10.0\AnalyzersWorkloadReporter.pdb
 C:\Users\anton.petuhov.FCCHO-MOSCOW\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\obj\Release\net10.0\AnalyzersWorkloadReporter.genruntimeconfig.cache
 C:\Users\anton.petuhov.FCCHO-MOSCOW\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\obj\Release\net10.0\ref\AnalyzersWorkloadReporter.dll
+C:\Users\anton.petuhov.FCCHO-MOSCOW\source\repos\AnalyzersWorkloadReporter\AnalyzersWorkloadReporter\bin\Release\net10.0\ReportsConfig.json
