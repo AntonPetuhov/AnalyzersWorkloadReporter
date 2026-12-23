@@ -15,7 +15,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("AnalyzersWorkloadReporter")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+61b236d3bb5901d33e4d6e06247dbf9c00b200be")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+965a928c306513ef5fc0a71720557bdfb0827c4d")]
 [assembly: System.Reflection.AssemblyProductAttribute("AnalyzersWorkloadReporter")]
 [assembly: System.Reflection.AssemblyTitleAttribute("AnalyzersWorkloadReporter")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -49,10 +49,14 @@ namespace AnalyzersWorkloadReporter
             { "ACLTP30",    ("Коагулология",Color.LightGreen) },
             { "ACL750",     ("Коагулология",Color.LightGreen) },
             { "TEG",        ("Коагулология",Color.LightGreen) },
+            { "TROMBD",     ("Коагулология",Color.LightGreen) },
             { "SYS2000",    ("Коагулология",Color.LightGreen) },
             { "ABL800_1",   ("КЩС, электролиты",Color.LightSeaGreen) },
             { "ABL800_2",   ("КЩС, электролиты",Color.LightSeaGreen) },
             { "ABL800_3",   ("КЩС, электролиты",Color.LightSeaGreen) },
+            { "ABL8001",    ("КЩС, электролиты",Color.LightSeaGreen) },
+            { "ABL8002",    ("КЩС, электролиты",Color.LightSeaGreen) },
+            { "ABL8003",    ("КЩС, электролиты",Color.LightSeaGreen) },
             { "EXIAS",      ("КЩС, электролиты",Color.LightSeaGreen) },
             { "EXIASRP",    ("КЩС, электролиты",Color.LightSeaGreen) },
             { "ALINITC",    ("Биохимия",Color.LightBlue) },
@@ -162,6 +166,20 @@ namespace AnalyzersWorkloadReporter
                     return "TEG 5000";
                 case "VIDAS":
                     return "Mini Vidas";
+                case "TROMBD":
+                    return "Trombodynamics System";
+                case "ABL800_1":
+                    return "ABL 800-1";
+                case "ABL8001":
+                    return "ABL 800-1";
+                case "ABL800_2":
+                    return "ABL 800-2";
+                case "ABL8002":
+                    return "ABL 800-2";
+                case "ABL800_3":
+                    return "ABL 800-3";
+                case "ABL8003":
+                    return "ABL 800-3";
                 default:
                     return analyzer_code;
             }
